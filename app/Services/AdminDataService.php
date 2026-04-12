@@ -181,7 +181,7 @@ class AdminDataService
         }
 
         return DB::select('
-            SELECT id, tieu_de, trich_dan, created_at, updated_at
+            SELECT id, tieu_de, img, trich_dan, created_at, updated_at
             FROM tin_tuc
             ORDER BY created_at DESC, id DESC
         ');
@@ -196,10 +196,11 @@ class AdminDataService
         return DB::selectOne('SELECT * FROM tin_tuc WHERE id = ?', [$id]);
     }
 
-    public function insertNews(string $tieuDe, ?string $trichDan, string $noiDung): void
+    public function insertNews(string $tieuDe, string $imgFileName, ?string $trichDan, string $noiDung): void
     {
         DB::table('tin_tuc')->insert([
             'tieu_de' => $tieuDe,
+            'img' => $imgFileName !== '' ? $imgFileName : null,
             'trich_dan' => ($trichDan !== null && $trichDan !== '') ? $trichDan : null,
             'noi_dung' => $noiDung,
             'created_at' => now(),
@@ -207,18 +208,29 @@ class AdminDataService
         ]);
     }
 
-    public function updateNews(int $id, string $tieuDe, ?string $trichDan, string $noiDung): void
+    public function updateNews(int $id, string $tieuDe, ?string $trichDan, string $noiDung, ?string $imgFileName = null): void
     {
-        DB::table('tin_tuc')->where('id', $id)->update([
+        $payload = [
             'tieu_de' => $tieuDe,
             'trich_dan' => ($trichDan !== null && $trichDan !== '') ? $trichDan : null,
             'noi_dung' => $noiDung,
             'updated_at' => now(),
-        ]);
+        ];
+        if ($imgFileName !== null && $imgFileName !== '') {
+            $payload['img'] = $imgFileName;
+        }
+        DB::table('tin_tuc')->where('id', $id)->update($payload);
     }
 
     public function deleteNews(int $id): void
     {
+        $row = DB::selectOne('SELECT img FROM tin_tuc WHERE id = ?', [$id]);
+        if ($row !== null && ! empty($row->img)) {
+            $path = public_path('site/imgnews/'.$row->img);
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
         DB::delete('DELETE FROM tin_tuc WHERE id = ?', [$id]);
     }
 }

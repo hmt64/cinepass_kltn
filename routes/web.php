@@ -40,6 +40,7 @@ Route::get('/booking/success', [BookingController::class, 'success'])->name('boo
 Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
 Route::get('/cinemas', [PageController::class, 'cinemas'])->name('pages.cinemas');
 Route::get('/news', [PageController::class, 'news'])->name('pages.news');
+Route::get('/news/{article}', [PageController::class, 'newsShow'])->name('pages.news.show')->whereNumber('article');
 
 Route::get('/account/login', [AccountController::class, 'loginForm'])->name('account.login');
 Route::post('/account/login', [AccountController::class, 'login'])->name('account.login.submit');

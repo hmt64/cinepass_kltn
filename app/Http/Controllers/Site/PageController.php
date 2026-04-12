@@ -25,6 +25,18 @@ class PageController extends Controller
     {
         return view('site.pages.news', [
             'articles' => $this->data->newsArticles(),
+            'newWithinDays' => max(1, (int) config('cinepass.news_new_within_days', 3)),
+        ]);
+    }
+
+    public function newsShow(int $article): View
+    {
+        $row = $this->data->newsArticle($article);
+        abort_if($row === null, 404);
+
+        return view('site.pages.news-show', [
+            'article' => $row,
+            'newWithinDays' => max(1, (int) config('cinepass.news_new_within_days', 3)),
         ]);
     }
 }

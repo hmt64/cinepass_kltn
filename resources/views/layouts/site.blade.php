@@ -16,7 +16,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('site/rs-plugin/css/settings.css') }}" media="screen" />
     <link rel="stylesheet" href="{{ asset('site/css/style3860.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('site/css/dv.css') }}">
-    <link rel="stylesheet" href="{{ asset('site/css/cinepass-pages.css') }}?v=12">
+    <link rel="stylesheet" href="{{ asset('site/css/cinepass-pages.css') }}?v=14">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     <script src="{{ asset('site/js/external/modernizr.custom.js') }}"></script>

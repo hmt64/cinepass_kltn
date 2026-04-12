@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 class CinepassDataService
 {
-    /** @return list<object> */
+    /** Danh sách tin (không tải nội dung dài). @return list<object> */
     public function newsArticles(): array
     {
         if (! Schema::hasTable('tin_tuc')) {
@@ -15,10 +15,19 @@ class CinepassDataService
         }
 
         return DB::select('
-            SELECT id, tieu_de, trich_dan, noi_dung, created_at, updated_at
+            SELECT id, tieu_de, trich_dan, img, created_at
             FROM tin_tuc
             ORDER BY created_at DESC, id DESC
         ');
+    }
+
+    public function newsArticle(int $id): ?object
+    {
+        if (! Schema::hasTable('tin_tuc')) {
+            return null;
+        }
+
+        return DB::selectOne('SELECT * FROM tin_tuc WHERE id = ?', [$id]);
     }
 
     public function allGenres(): array

@@ -2,6 +2,9 @@
 
 return [
     /** Thông tin chuyển khoản giả (trang thanh toán QR demo) */
+    /** Số ngày kể từ ngày đăng: bài vẫn hiện nhãn "Mới" trên danh sách tin */
+    'news_new_within_days' => (int) env('NEWS_NEW_DAYS', 3),
+
     'fake_bank_transfer' => [
         'bank_name' => 'Ngân hàng TMCP Demo Việt Nam',
         'account_number' => '0123 4567 890',

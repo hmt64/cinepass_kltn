@@ -20,6 +20,7 @@
             <thead>
                 <tr>
                     <th>ID</th>
+                    <th>Ảnh</th>
                     <th>Tiêu đề</th>
                     <th>Ngày đăng</th>
                     <th></th>
@@ -29,6 +30,13 @@
                 @forelse($articles as $a)
                     <tr>
                         <td>{{ $a->id }}</td>
+                        <td>
+                            @if(! empty($a->img))
+                                <img src="{{ asset('site/imgnews/'.$a->img) }}" alt="" width="56" height="40" style="object-fit:cover;border-radius:4px;">
+                            @else
+                                —
+                            @endif
+                        </td>
                         <td>{{ $a->tieu_de }}</td>
                         <td>{{ $a->created_at ?? '—' }}</td>
                         <td class="row-actions">
@@ -42,7 +50,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" style="color:#94a3b8;">Chưa có bài tin.</td>
+                        <td colspan="5" style="color:#94a3b8;">Chưa có bài tin.</td>
                     </tr>
                 @endforelse
             </tbody>
