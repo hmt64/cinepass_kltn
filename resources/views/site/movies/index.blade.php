@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="cp-page">
-        <div class="container cp-page__inner">
+        <div class="container cp-page__inner cp-page__inner--movie-grid">
             <header class="cp-page-header">
                 <h1 class="cp-hero-title">
                     @if(!empty($genreName))
@@ -37,9 +37,17 @@
 
             @if($genreId === 0 && $keyword === '')
                 <nav class="cp-pagination" aria-label="Phân trang">
-                    <a class="cp-pagination__link" href="{{ route('movies.index', ['page' => max(1, $page - 1)]) }}">← Trang trước</a>
-                    <span class="cp-pagination__current">Trang {{ $page }}</span>
-                    <a class="cp-pagination__link" href="{{ route('movies.index', ['page' => $page + 1]) }}">Trang sau →</a>
+                    @if($page > 1)
+                        <a class="cp-pagination__link" href="{{ route('movies.index', ['page' => $page - 1]) }}">← Trang trước</a>
+                    @else
+                        <span class="cp-pagination__disabled">← Trang trước</span>
+                    @endif
+                    <span class="cp-pagination__current">Trang {{ $page }} / {{ $lastPage }}</span>
+                    @if($page < $lastPage)
+                        <a class="cp-pagination__link" href="{{ route('movies.index', ['page' => $page + 1]) }}">Trang sau →</a>
+                    @else
+                        <span class="cp-pagination__disabled">Trang sau →</span>
+                    @endif
                 </nav>
             @endif
         </div>

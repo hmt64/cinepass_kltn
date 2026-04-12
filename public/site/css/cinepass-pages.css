@@ -48,6 +48,11 @@ html {
     margin: 0 auto;
 }
 
+/* Danh sách phim: 4 cột, khoảng cách rộng */
+.cp-page__inner--movie-grid {
+    max-width: 1320px;
+}
+
 .cp-page-header {
     margin-bottom: 1.75rem;
 }
@@ -165,17 +170,23 @@ html {
     width: 100%;
 }
 
-/* Lưới phim */
+/* Lưới phim: 4 poster / hàng (≥1024px), khoảng cách rộng; mobile 2 cột */
 .cp-movie-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
-    gap: 1.35rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem 1.1rem;
 }
 
 @media (min-width: 640px) {
     .cp-movie-grid {
-        grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
-        gap: 1.5rem;
+        gap: 1.65rem 1.35rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .cp-movie-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2.35rem 1.9rem;
     }
 }
 
@@ -243,6 +254,13 @@ html {
 
 .cp-pagination__link:hover {
     text-decoration: underline;
+}
+
+.cp-pagination__disabled {
+    color: var(--cp-muted);
+    opacity: 0.45;
+    cursor: not-allowed;
+    user-select: none;
 }
 
 .cp-pagination__current {

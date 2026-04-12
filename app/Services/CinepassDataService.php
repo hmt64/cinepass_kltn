@@ -49,7 +49,12 @@ class CinepassDataService
         ");
     }
 
-    public function paginatedMovies(int $page = 1, int $perPage = 5): array
+    public function countAllMovies(): int
+    {
+        return (int) DB::table('phim')->count();
+    }
+
+    public function paginatedMovies(int $page = 1, int $perPage = 8): array
     {
         $offset = max(0, ($page - 1) * $perPage);
 

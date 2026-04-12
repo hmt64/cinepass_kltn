@@ -18,11 +18,15 @@ class MovieController extends Controller
         $page = max(1, (int) $request->query('page', 1));
         $keyword = (string) $request->input('q', '');
         $genreId = (int) $request->query('genre', 0);
+        $perPage = 8;
 
         if ($keyword !== '' || $genreId > 0) {
             $movies = $this->data->searchMovies($keyword, $genreId);
+            $lastPage = 1;
         } else {
-            $movies = $this->data->paginatedMovies($page);
+            $total = $this->data->countAllMovies();
+            $movies = $this->data->paginatedMovies($page, $perPage);
+            $lastPage = max(1, (int) ceil($total / $perPage));
         }
 
         return view('site.movies.index', [
@@ -30,6 +34,7 @@ class MovieController extends Controller
             'keyword' => $keyword,
             'genreId' => $genreId,
             'page' => $page,
+            'lastPage' => $lastPage,
             'genreName' => $genreId > 0 ? $this->data->genreName($genreId) : null,
         ]);
     }

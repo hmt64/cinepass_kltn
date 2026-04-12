@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="cp-page">
-        <div class="container cp-page__inner">
+        <div class="container cp-page__inner cp-page__inner--movie-grid">
             <header class="cp-page-header">
                 <h1 class="cp-hero-title">{{ $title }}</h1>
             </header>
