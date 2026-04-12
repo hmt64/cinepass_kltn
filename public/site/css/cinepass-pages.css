@@ -1135,3 +1135,635 @@ a.cp-contact-tile:hover {
     height: 100%;
     border: 0;
 }
+
+/* --- Trang tin tức /news --- */
+.cp-page--news {
+    padding-top: 2rem;
+}
+
+.cp-page__inner--news {
+    max-width: 820px;
+}
+
+.cp-news-empty {
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--cp-muted);
+    background: var(--cp-surface);
+    border-radius: var(--cp-radius);
+    border: 1px dashed var(--cp-border);
+    font-size: 1.02rem;
+    line-height: 1.6;
+}
+
+.cp-news-empty code {
+    font-size: 0.9em;
+    color: #fde68a;
+}
+
+.cp-news-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.cp-news-item {
+    background: var(--cp-surface);
+    border-radius: var(--cp-radius);
+    border: 1px solid var(--cp-border);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+    padding: 0;
+    overflow: hidden;
+}
+
+.cp-news-item__head {
+    padding: 1.35rem 1.5rem 1rem;
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border-bottom: 1px solid rgba(250, 204, 21, 0.18);
+}
+
+.cp-news-item__title {
+    margin: 0;
+    font-family: Oswald, sans-serif;
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.cp-news-item__title-text {
+    display: inline;
+    padding-bottom: 0.12em;
+    background: linear-gradient(90deg, #facc15 0%, #fde047 38%, #fbbf24 72%, rgba(250, 204, 21, 0.35) 100%);
+    background-size: 100% 0.22em;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    text-shadow: 0 0 40px rgba(250, 204, 21, 0.25);
+    color: #fffef0;
+}
+
+.cp-news-item__date {
+    display: block;
+    margin-top: 0.65rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.cp-news-item__excerpt {
+    margin: 0;
+    padding: 1rem 1.5rem 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+    font-style: italic;
+    border-left: 4px solid var(--cp-accent);
+}
+
+.cp-news-item__body {
+    padding: 1.25rem 1.5rem 1.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: #e2e8f0;
+}
+
+.cp-news-item__body p {
+    margin: 0 0 0.85em;
+}
+
+.cp-news-item__body p:last-child {
+    margin-bottom: 0;
+}
+
+/* --- Trang tài khoản (đã đăng nhập) /account/login --- */
+.cp-account-hub.auth-wrapper {
+    padding: 2.5rem 1rem 3.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.cp-account-hub .auth-container.auth-container--account-hub {
+    margin-top: 1.5rem !important;
+    margin-bottom: 0;
+    max-width: 1100px !important;
+    max-height: none !important;
+    background: linear-gradient(155deg, #1e293b 0%, #0f172a 48%, #172554 100%) !important;
+    border: 1px solid rgba(250, 204, 21, 0.2) !important;
+    border-radius: 18px !important;
+    box-shadow:
+        0 4px 6px rgba(0, 0, 0, 0.15),
+        0 24px 56px rgba(0, 0, 0, 0.45) !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: stretch;
+    flex-wrap: nowrap;
+}
+
+.cp-account-hub .auth-action-left {
+    flex: 1 1 46% !important;
+    min-width: 0;
+    background: rgba(15, 23, 42, 0.35) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.cp-account-hub .auth-form-outer {
+    padding: 2rem 1.85rem 2.25rem !important;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+    .cp-account-hub .auth-form-outer {
+        padding: 2.35rem 2.5rem 2.5rem !important;
+        margin: 0;
+        margin-left: 0;
+        max-width: none;
+    }
+}
+
+.cp-account-hub__header {
+    margin-bottom: 1.5rem;
+}
+
+.cp-account-hub__kicker {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.cp-account-hub__title {
+    margin: 0 0 0.5rem;
+    font-family: Oswald, sans-serif;
+    font-size: clamp(1.45rem, 3.2vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #f8fafc;
+}
+
+.cp-account-hub__name {
+    color: #facc15;
+    text-shadow: 0 0 28px rgba(250, 204, 21, 0.25);
+}
+
+.cp-account-hub__lead {
+    margin: 0;
+    font-family: Roboto, sans-serif;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+}
+
+.cp-account-hub__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 1.35rem;
+}
+
+.cp-account-hub__link {
+    display: flex !important;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.9rem 1rem !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    background: rgba(30, 41, 59, 0.85) !important;
+    color: #f1f5f9 !important;
+    text-decoration: none !important;
+    font-family: Roboto, sans-serif !important;
+    font-weight: 600 !important;
+    font-size: 0.98rem !important;
+    line-height: 1.35 !important;
+    height: auto !important;
+    text-align: left !important;
+    transition:
+        border-color 0.2s,
+        background 0.2s,
+        transform 0.15s,
+        box-shadow 0.2s;
+    flex: none !important;
+}
+
+.cp-account-hub__link:hover {
+    border-color: rgba(250, 204, 21, 0.45) !important;
+    background: rgba(51, 65, 85, 0.95) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    transform: translateY(-1px);
+}
+
+.cp-account-hub__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 10px;
+    background: rgba(250, 204, 21, 0.12);
+    color: #facc15;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.cp-account-hub__link-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.cp-account-hub__chev {
+    color: #64748b;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    transition: color 0.2s, transform 0.2s;
+}
+
+.cp-account-hub__link:hover .cp-account-hub__chev {
+    color: #facc15;
+    transform: translateX(3px);
+}
+
+.cp-account-hub__logout {
+    margin: 0 !important;
+    padding-top: 0.25rem;
+}
+
+.cp-account-hub__logout-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    width: 100% !important;
+    padding: 0.95rem 1.15rem !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    cursor: pointer;
+    font-family: Roboto, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #0f172a !important;
+    background: linear-gradient(180deg, #fde047 0%, #facc15 100%) !important;
+    box-shadow: 0 4px 16px rgba(250, 204, 21, 0.35);
+    transition:
+        transform 0.12s,
+        box-shadow 0.2s;
+}
+
+.cp-account-hub__logout-btn:hover {
+    box-shadow: 0 6px 22px rgba(250, 204, 21, 0.45);
+    transform: translateY(-1px);
+}
+
+.cp-account-hub .auth-action-right {
+    flex: 1 1 54% !important;
+    width: auto !important;
+    min-width: 0;
+    position: relative;
+    background: #0f172a;
+}
+
+.cp-account-hub .auth-image.cp-account-hub__visual {
+    height: 100%;
+    min-height: 280px;
+    display: flex;
+    align-items: stretch;
+}
+
+.cp-account-hub .auth-image.cp-account-hub__visual img {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+
+@media (max-width: 820px) {
+    .cp-account-hub .auth-container.auth-container--account-hub {
+        flex-direction: column !important;
+    }
+
+    .cp-account-hub .auth-action-left {
+        border-right: none;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .cp-account-hub .auth-form-outer {
+        max-width: none;
+        padding: 1.75rem 1.35rem 2rem !important;
+    }
+
+    .cp-account-hub .auth-image.cp-account-hub__visual,
+    .cp-account-hub .auth-image.cp-account-hub__visual img {
+        min-height: 220px;
+        max-height: 280px;
+    }
+}
+
+/* --- Trang đăng nhập (chưa đăng nhập) /account/login --- */
+.cp-auth-login.auth-wrapper {
+    padding: 2.5rem 1rem 3.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.cp-auth-login .auth-container.auth-container--login-guest {
+    margin-top: 1.5rem !important;
+    margin-bottom: 0;
+    max-width: 1100px !important;
+    max-height: none !important;
+    background: linear-gradient(160deg, #1e293b 0%, #0f172a 50%, #1a1442 100%) !important;
+    border: 1px solid rgba(250, 204, 21, 0.18) !important;
+    border-radius: 18px !important;
+    box-shadow:
+        0 4px 6px rgba(0, 0, 0, 0.12),
+        0 28px 64px rgba(0, 0, 0, 0.48) !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: stretch;
+}
+
+.cp-auth-login .auth-action-left {
+    flex: 1 1 44% !important;
+    min-width: 0;
+    background: rgba(15, 23, 42, 0.4) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.cp-auth-login .auth-form-outer {
+    padding: 2rem 1.75rem 2.25rem !important;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+    .cp-auth-login .auth-form-outer {
+        padding: 2.35rem 2.25rem 2.5rem !important;
+        margin: 0;
+        max-width: none;
+    }
+}
+
+.cp-auth-login__header {
+    margin-bottom: 1.35rem;
+}
+
+.cp-auth-login__kicker {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.cp-auth-login__title,
+.cp-auth-login h2.auth-form-title.cp-auth-login__title {
+    margin: 0 0 0.45rem !important;
+    text-align: left !important;
+    font-family: Oswald, sans-serif !important;
+    font-size: clamp(1.55rem, 3.2vw, 2rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #facc15 !important;
+    line-height: 1.1 !important;
+    border-left: 4px solid #facc15;
+    padding-left: 0.85rem;
+}
+
+.cp-auth-login__lead {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+}
+
+.cp-auth-login__alerts {
+    margin-bottom: 1rem;
+    min-height: 0;
+}
+
+.cp-auth-login__alerts:empty {
+    display: none;
+}
+
+.cp-auth-login__err {
+    margin: 0 0 0.5rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--cp-radius-sm);
+    background: rgba(127, 29, 29, 0.45);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #fecaca !important;
+    font-size: 0.92rem !important;
+    line-height: 1.45;
+}
+
+.cp-auth-login__label {
+    display: block;
+    margin: 0.85rem 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.cp-auth-login__label:first-of-type {
+    margin-top: 0;
+}
+
+.cp-auth-login .auth-form-input.cp-auth-login__input,
+.cp-auth-login .auth-form-outer input.auth-form-input {
+    margin-bottom: 0 !important;
+    margin-top: 0 !important;
+    width: 100% !important;
+    padding: 0.88rem 1rem !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    background: rgba(15, 23, 42, 0.75) !important;
+    color: #f8fafc !important;
+    font-family: Roboto, sans-serif !important;
+    font-size: 1rem !important;
+    box-sizing: border-box !important;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.cp-auth-login .auth-form-input.cp-auth-login__input::placeholder,
+.cp-auth-login .auth-form-outer input::placeholder {
+    color: #64748b !important;
+}
+
+.cp-auth-login .auth-form-input.cp-auth-login__input:hover,
+.cp-auth-login .auth-form-outer input:hover {
+    border-color: rgba(250, 204, 21, 0.35) !important;
+    background: rgba(15, 23, 42, 0.9) !important;
+}
+
+.cp-auth-login .auth-form-input.cp-auth-login__input:focus,
+.cp-auth-login .auth-form-outer input:focus {
+    outline: none !important;
+    border-color: #facc15 !important;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.2) !important;
+    background: #0f172a !important;
+}
+
+.cp-auth-login .footer-action.cp-auth-login__actions {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.75rem !important;
+    width: 100% !important;
+}
+
+@media (min-width: 480px) {
+    .cp-auth-login .footer-action.cp-auth-login__actions {
+        flex-direction: row;
+        align-items: stretch;
+    }
+}
+
+.cp-auth-login .auth-submit.cp-auth-login__submit,
+.cp-auth-login input.auth-submit {
+    flex: 1 1 auto !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: 48px;
+    padding: 0.85rem 1.25rem !important;
+    border-radius: 12px !important;
+    font-family: Roboto, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #0f172a !important;
+    background: linear-gradient(180deg, #fde047 0%, #eab308 100%) !important;
+    border: none !important;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(250, 204, 21, 0.35);
+    transition:
+        transform 0.12s,
+        box-shadow 0.2s;
+}
+
+.cp-auth-login .auth-submit.cp-auth-login__submit:hover,
+.cp-auth-login input.auth-submit:hover {
+    box-shadow: 0 6px 24px rgba(250, 204, 21, 0.45);
+    transform: translateY(-1px);
+}
+
+.cp-auth-login a.auth-btn-direct.cp-auth-login__register,
+.cp-auth-login a.auth-btn-direct {
+    flex: 1 1 auto !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    height: auto !important;
+    line-height: 1.2 !important;
+    padding: 0.85rem 1rem !important;
+    border-radius: 12px !important;
+    border: 2px solid rgba(250, 204, 21, 0.55) !important;
+    background: transparent !important;
+    color: #facc15 !important;
+    font-family: Roboto, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    transition:
+        background 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+}
+
+.cp-auth-login a.auth-btn-direct.cp-auth-login__register:hover,
+.cp-auth-login a.auth-btn-direct:hover {
+    background: rgba(250, 204, 21, 0.1) !important;
+    border-color: #facc15 !important;
+    box-shadow: none !important;
+    transform: none;
+}
+
+.cp-auth-login .auth-action-right {
+    flex: 1 1 56% !important;
+    width: auto !important;
+    min-width: 0;
+    background: #0f172a;
+}
+
+.cp-auth-login .auth-image.cp-auth-login__visual {
+    height: 100%;
+    min-height: 280px;
+    display: flex;
+    align-items: stretch;
+}
+
+.cp-auth-login .auth-image.cp-auth-login__visual img {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+
+@media (max-width: 820px) {
+    .cp-auth-login .auth-container.auth-container--login-guest {
+        flex-direction: column !important;
+    }
+
+    .cp-auth-login .auth-action-left {
+        border-right: none;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .cp-auth-login .auth-form-outer {
+        max-width: none;
+        padding: 1.65rem 1.25rem 1.85rem !important;
+    }
+
+    .cp-auth-login .auth-image.cp-auth-login__visual,
+    .cp-auth-login .auth-image.cp-auth-login__visual img {
+        min-height: 200px;
+        max-height: 260px;
+    }
+}
+
+/* Tinh chỉnh thêm hub đã đăng nhập */
+.cp-account-hub .auth-container.auth-container--account-hub {
+    outline: 1px solid rgba(255, 255, 255, 0.04);
+    outline-offset: -1px;
+}
+
+.cp-account-hub__link:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+}
+
+.cp-account-hub__logout-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.cp-auth-login__submit:focus-visible,
+.cp-auth-login__register:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+}

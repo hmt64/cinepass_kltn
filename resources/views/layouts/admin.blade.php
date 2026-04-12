@@ -45,6 +45,7 @@
         <a href="{{ route('admin.dashboard') }}">Trang chủ</a>
         <a href="{{ route('admin.genres.index') }}">Thể loại phim</a>
         <a href="{{ route('admin.movies.index') }}">Phim</a>
+        <a href="{{ route('admin.news.index') }}">Tin tức</a>
         <a href="{{ route('admin.customers.index') }}">Khách hàng</a>
         <form method="post" action="{{ route('admin.logout') }}" style="margin-top: 28px; padding: 0 20px;">
             @csrf

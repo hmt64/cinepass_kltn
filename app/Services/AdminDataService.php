@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AdminDataService
 {
@@ -165,5 +166,59 @@ class AdminDataService
             ORDER BY t.id DESC
             LIMIT 200
         ');
+    }
+
+    public function newsTableExists(): bool
+    {
+        return Schema::hasTable('tin_tuc');
+    }
+
+    /** @return list<object> */
+    public function adminNewsList(): array
+    {
+        if (! $this->newsTableExists()) {
+            return [];
+        }
+
+        return DB::select('
+            SELECT id, tieu_de, trich_dan, created_at, updated_at
+            FROM tin_tuc
+            ORDER BY created_at DESC, id DESC
+        ');
+    }
+
+    public function adminNewsRow(int $id): ?object
+    {
+        if (! $this->newsTableExists()) {
+            return null;
+        }
+
+        return DB::selectOne('SELECT * FROM tin_tuc WHERE id = ?', [$id]);
+    }
+
+    public function insertNews(string $tieuDe, ?string $trichDan, string $noiDung): void
+    {
+        DB::table('tin_tuc')->insert([
+            'tieu_de' => $tieuDe,
+            'trich_dan' => ($trichDan !== null && $trichDan !== '') ? $trichDan : null,
+            'noi_dung' => $noiDung,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function updateNews(int $id, string $tieuDe, ?string $trichDan, string $noiDung): void
+    {
+        DB::table('tin_tuc')->where('id', $id)->update([
+            'tieu_de' => $tieuDe,
+            'trich_dan' => ($trichDan !== null && $trichDan !== '') ? $trichDan : null,
+            'noi_dung' => $noiDung,
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function deleteNews(int $id): void
+    {
+        DB::delete('DELETE FROM tin_tuc WHERE id = ?', [$id]);
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminGenreController;
 use App\Http\Controllers\Admin\AdminMovieController;
+use App\Http\Controllers\Admin\AdminNewsController;
 use App\Http\Controllers\Site\AccountController;
 use App\Http\Controllers\Site\BookingController;
 use App\Http\Controllers\Site\HomeController;
@@ -66,6 +67,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('genres', AdminGenreController::class)->except(['show']);
         Route::resource('movies', AdminMovieController::class)->except(['show']);
+        Route::resource('news', AdminNewsController::class)->except(['show']);
         Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
     });
 });

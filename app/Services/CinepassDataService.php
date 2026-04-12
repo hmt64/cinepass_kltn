@@ -3,9 +3,24 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CinepassDataService
 {
+    /** @return list<object> */
+    public function newsArticles(): array
+    {
+        if (! Schema::hasTable('tin_tuc')) {
+            return [];
+        }
+
+        return DB::select('
+            SELECT id, tieu_de, trich_dan, noi_dung, created_at, updated_at
+            FROM tin_tuc
+            ORDER BY created_at DESC, id DESC
+        ');
+    }
+
     public function allGenres(): array
     {
         return DB::select('SELECT * FROM loaiphim WHERE 1 ORDER BY id ASC');

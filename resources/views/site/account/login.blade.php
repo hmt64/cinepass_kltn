@@ -3,47 +3,77 @@
 @section('title', 'Đăng nhập')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('site/login-ui2/login-ui2/css/style.css') }}">
-    <div class="auth-wrapper">
-        <div class="auth-container" style="margin-top: 80px;">
+    @php $user = session('user'); @endphp
+    <div class="auth-wrapper {{ $user ? 'cp-account-hub' : 'cp-auth-login' }}">
+        <div class="auth-container {{ $user ? 'auth-container--account-hub' : 'auth-container--login-guest' }}">
             <div class="auth-action-left">
                 <div class="auth-form-outer">
-                    @php $user = session('user'); @endphp
                     @if($user)
-                        <h3>Xin chào: {{ $user['name'] ?? '' }}</h3>
-                        <p style="margin:12px 0;"><a href="{{ route('account.profile') }}" class="auth-btn-direct">Cập nhật tài khoản</a></p>
-                        <p style="margin:12px 0;"><a href="{{ route('tickets.index') }}" class="auth-btn-direct">Vé đã mua</a></p>
-                        <p style="margin:12px 0;"><a href="{{ route('account.change-password') }}" class="auth-btn-direct">Đổi mật khẩu</a></p>
-                        <form method="post" action="{{ route('account.logout') }}" style="margin-top:16px;">
+                        <header class="cp-account-hub__header">
+                            <p class="cp-account-hub__kicker">Tài khoản CinePass</p>
+                            <h2 class="cp-account-hub__title">Xin chào, <span class="cp-account-hub__name">{{ $user['name'] ?? 'bạn' }}</span></h2>
+                            <p class="cp-account-hub__lead">Chọn thao tác bên dưới hoặc xem gợi ý sự kiện bên phải.</p>
+                        </header>
+                        <nav class="cp-account-hub__nav" aria-label="Menu tài khoản">
+                            <a href="{{ route('account.profile') }}" class="cp-account-hub__link">
+                                <span class="cp-account-hub__icon" aria-hidden="true"><i class="fa-solid fa-user-pen"></i></span>
+                                <span class="cp-account-hub__link-text">Cập nhật tài khoản</span>
+                                <span class="cp-account-hub__chev" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
+                            </a>
+                            <a href="{{ route('tickets.index') }}" class="cp-account-hub__link">
+                                <span class="cp-account-hub__icon" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
+                                <span class="cp-account-hub__link-text">Vé đã mua</span>
+                                <span class="cp-account-hub__chev" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
+                            </a>
+                            <a href="{{ route('account.change-password') }}" class="cp-account-hub__link">
+                                <span class="cp-account-hub__icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
+                                <span class="cp-account-hub__link-text">Đổi mật khẩu</span>
+                                <span class="cp-account-hub__chev" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
+                            </a>
+                        </nav>
+                        <form method="post" action="{{ route('account.logout') }}" class="cp-account-hub__logout">
                             @csrf
-                            <button type="submit" class="auth-submit">Đăng xuất</button>
+                            <button type="submit" class="cp-account-hub__logout-btn">
+                                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                Đăng xuất
+                            </button>
                         </form>
                     @else
-                        <h2 class="auth-form-title">Đăng nhập</h2>
-                        <form class="login-form" method="post" action="{{ route('account.login.submit') }}">
+                        <header class="cp-auth-login__header">
+                            <p class="cp-auth-login__kicker">CinePass</p>
+                            <h2 class="cp-auth-login__title auth-form-title">Đăng nhập</h2>
+                            <p class="cp-auth-login__lead">Nhập tài khoản và mật khẩu để tiếp tục đặt vé.</p>
+                        </header>
+                        <form class="login-form cp-auth-login__form" method="post" action="{{ route('account.login.submit') }}">
                             @csrf
-                            @if($errors->has('login'))
-                                <p style="color:red;">{{ $errors->first('login') }}</p>
+                            @if($errors->any() || isset($thongbao) || isset($error))
+                                <div class="cp-auth-login__alerts">
+                                    @foreach($errors->all() as $message)
+                                        <p class="cp-auth-login__err">{{ $message }}</p>
+                                    @endforeach
+                                    @isset($thongbao)
+                                        <p class="cp-auth-login__err">{{ $thongbao }}</p>
+                                    @endisset
+                                    @isset($error)
+                                        <p class="cp-auth-login__err">{{ $error }}</p>
+                                    @endisset
+                                </div>
                             @endif
-                            @isset($thongbao)
-                                <p style="color:red;">{{ $thongbao }}</p>
-                            @endisset
-                            @isset($error)
-                                <p style="color:red;">{{ $error }}</p>
-                            @endisset
-                            <input type="text" class="auth-form-input" name="user" placeholder="Tài khoản" required>
-                            <input type="password" class="auth-form-input" name="pass" placeholder="Mật khẩu" required>
-                            <div class="footer-action">
-                                <input type="submit" value="Đăng nhập" class="auth-submit">
-                                <a href="{{ route('account.register') }}" class="auth-btn-direct">Đăng ký</a>
+                            <label class="cp-auth-login__label" for="login-user">Tài khoản</label>
+                            <input id="login-user" type="text" class="auth-form-input cp-auth-login__input" name="user" placeholder="Tên đăng nhập" value="{{ old('user') }}" required autocomplete="username">
+                            <label class="cp-auth-login__label" for="login-pass">Mật khẩu</label>
+                            <input id="login-pass" type="password" class="auth-form-input cp-auth-login__input" name="pass" placeholder="••••••••" required autocomplete="current-password">
+                            <div class="footer-action cp-auth-login__actions">
+                                <input type="submit" value="Đăng nhập" class="auth-submit cp-auth-login__submit">
+                                <a href="{{ route('account.register') }}" class="auth-btn-direct cp-auth-login__register">Đăng ký</a>
                             </div>
                         </form>
                     @endif
                 </div>
             </div>
             <div class="auth-action-right">
-                <div class="auth-image">
-                    <img src="{{ asset('site/login-ui2/login-ui2/assets/Rạp chiếu phim Xanh dương  Áp phích Hội thảo.png') }}" alt="login">
+                <div class="auth-image {{ $user ? 'cp-account-hub__visual' : 'cp-auth-login__visual' }}">
+                    <img src="{{ asset('site/login-ui2/login-ui2/assets/Rạp chiếu phim Xanh dương  Áp phích Hội thảo.png') }}" alt="Sự kiện CinePass">
                 </div>
             </div>
         </div>
