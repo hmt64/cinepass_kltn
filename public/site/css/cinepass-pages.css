@@ -771,6 +771,102 @@ html {
     font-size: 1.05rem;
 }
 
+/* Thanh toán QR demo */
+.cp-panel-pay {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 2rem;
+    background: linear-gradient(135deg, #1e1b4b 0%, #1e293b 100%);
+    border-radius: var(--cp-radius);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    color: #e2e8f0;
+    font-family: Roboto, sans-serif;
+}
+
+.cp-panel-pay h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    color: #f8fafc;
+    font-family: Oswald, sans-serif;
+}
+
+.cp-panel-pay__hint {
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #94a3b8;
+}
+
+.cp-panel-pay__footer {
+    margin: 1.25rem 0 0;
+    font-size: 0.85rem;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.cp-pay-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+    .cp-pay-grid {
+        grid-template-columns: auto 1fr;
+        align-items: start;
+    }
+}
+
+.cp-pay-qr {
+    text-align: center;
+    padding: 1rem;
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: var(--cp-radius-sm);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.cp-pay-qr img {
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.cp-pay-qr__caption {
+    display: block;
+    margin-top: 0.65rem;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.cp-pay-info p {
+    margin: 0 0 0.45rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+}
+
+.cp-pay-info strong {
+    color: var(--cp-accent);
+}
+
+.cp-pay-divider {
+    border: 0;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+    margin: 0.85rem 0;
+}
+
+.cp-pay-code {
+    font-size: 0.95rem;
+    padding: 0.15rem 0.4rem;
+    background: rgba(15, 23, 42, 0.8);
+    border-radius: 4px;
+    color: #fde68a;
+}
+
+.cp-pay-actions {
+    margin-top: 1.5rem;
+}
+
 .sits__place.sits-picked {
     background: #4ade80 !important;
     color: #052e16 !important;

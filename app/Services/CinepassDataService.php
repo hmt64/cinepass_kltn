@@ -297,7 +297,8 @@ class CinepassDataService
         int $invoiceId,
         int $scheduleId,
         int $movieId,
-        ?string $combo
+        ?string $combo,
+        int $trangThai = 0
     ): int {
         return (int) DB::table('ve')->insertGetId([
             'price' => $price,
@@ -309,6 +310,25 @@ class CinepassDataService
             'id_ngay_chieu' => $scheduleId,
             'id_phim' => $movieId,
             'combo' => $combo ?? '',
+            'trang_thai' => $trangThai,
         ]);
+    }
+
+    /** Xác nhận thanh toán: chỉ vé chờ (0) của đúng khách. */
+    public function markTicketPaidAfterTransfer(int $veId, int $userId): bool
+    {
+        $row = DB::selectOne('SELECT id, id_tk, trang_thai, id_hd FROM ve WHERE id = ?', [$veId]);
+        if ($row === null || (int) $row->id_tk !== $userId || (int) $row->trang_thai !== 0) {
+            return false;
+        }
+
+        $now = now()->format('Y-m-d H:i:s');
+        DB::update('UPDATE ve SET trang_thai = 1, ngay_dat = ? WHERE id = ?', [$now, $veId]);
+        $idHd = (int) ($row->id_hd ?? 0);
+        if ($idHd > 0) {
+            DB::update('UPDATE hoa_don SET ngay_tt = ? WHERE id = ?', [$now, $idHd]);
+        }
+
+        return true;
     }
 }

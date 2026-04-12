@@ -30,6 +30,8 @@ Route::match(['get', 'post'], '/booking/movies/{movie}/seats', [BookingControlle
 Route::middleware('customer')->group(function () {
     Route::get('/booking/review', [BookingController::class, 'review'])->name('booking.review');
     Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
+    Route::get('/booking/pay', [BookingController::class, 'pay'])->name('booking.pay');
+    Route::post('/booking/pay/complete', [BookingController::class, 'completePayment'])->name('booking.pay.complete');
 });
 
 Route::get('/booking/success', [BookingController::class, 'success'])->name('booking.success');

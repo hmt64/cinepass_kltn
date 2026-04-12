@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Mail\TicketPaidMail;
 use App\Services\CinepassDataService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class BookingController extends Controller
@@ -118,7 +120,7 @@ class BookingController extends Controller
         $price = (int) $flow['price'];
         $ghe = implode(',', $flow['seats']);
         $idHd = $this->data->createInvoice($ngayTt, $price);
-        $this->data->createTicket(
+        $veId = $this->data->createTicket(
             $price,
             $ngayTt,
             $ghe,
@@ -127,11 +129,97 @@ class BookingController extends Controller
             $idHd,
             (int) $flow['schedule_id'],
             (int) $flow['movie_id'],
-            null
+            null,
+            0
         );
 
         $request->session()->forget('booking_flow');
-        $request->session()->put('booking_invoice_id', $idHd);
+        $request->session()->put('booking_payment', [
+            've_id' => $veId,
+            'invoice_id' => $idHd,
+        ]);
+
+        return redirect()->route('booking.pay');
+    }
+
+    public function pay(Request $request): View|RedirectResponse
+    {
+        $user = $request->session()->get('user', []);
+        $userId = (int) ($user['id'] ?? 0);
+        abort_if($userId === 0, 403);
+
+        $pay = $request->session()->get('booking_payment');
+        if (! is_array($pay) || empty($pay['ve_id'])) {
+            return redirect()->route('home')->withErrors(['booking' => 'Không có giao dịch chờ thanh toán.']);
+        }
+
+        $veId = (int) $pay['ve_id'];
+        $ticket = $this->data->ticketDetail($veId);
+        if ($ticket === null || (int) ($ticket->id_tk ?? 0) !== $userId || (int) ($ticket->trang_thai ?? -1) !== 0) {
+            $request->session()->forget('booking_payment');
+
+            return redirect()->route('home')->withErrors(['booking' => 'Phiên thanh toán không hợp lệ hoặc đã xử lý.']);
+        }
+
+        $invoiceId = (int) ($pay['invoice_id'] ?? 0);
+        $bank = config('cinepass.fake_bank_transfer', []);
+        $qrData = 'CinePass|HD:'.$invoiceId.'|VE:'.$veId.'|'.((int) ($ticket->price ?? 0)).'VND';
+        $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='.rawurlencode($qrData);
+
+        return view('site.booking.pay', [
+            'ticket' => $ticket,
+            'invoiceId' => $invoiceId,
+            'bank' => is_array($bank) ? $bank : [],
+            'qrUrl' => $qrUrl,
+        ]);
+    }
+
+    public function completePayment(Request $request): RedirectResponse
+    {
+        $user = $request->session()->get('user', []);
+        $userId = (int) ($user['id'] ?? 0);
+        abort_if($userId === 0, 403);
+
+        $pay = $request->session()->get('booking_payment');
+        if (! is_array($pay) || empty($pay['ve_id'])) {
+            return redirect()->route('home')->withErrors(['booking' => 'Không có giao dịch chờ thanh toán.']);
+        }
+
+        $veId = (int) $pay['ve_id'];
+        $invoiceId = (int) ($pay['invoice_id'] ?? 0);
+
+        if (! $this->data->markTicketPaidAfterTransfer($veId, $userId)) {
+            $existing = $this->data->ticketDetail($veId);
+            if ($existing !== null && (int) ($existing->id_tk ?? 0) === $userId && (int) ($existing->trang_thai ?? 0) === 1) {
+                $request->session()->forget('booking_payment');
+                $request->session()->put('booking_invoice_id', $invoiceId);
+
+                return redirect()->route('booking.success');
+            }
+
+            return redirect()->route('booking.pay')->withErrors(['pay' => 'Không thể xác nhận: vé không hợp lệ hoặc đã hủy.']);
+        }
+
+        $ticket = $this->data->ticketDetail($veId);
+        $email = trim((string) ($user['email'] ?? ''));
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            try {
+                if ($ticket !== null) {
+                    Mail::to($email)->send(new TicketPaidMail($ticket, $invoiceId));
+                }
+                $request->session()->flash('booking_email_sent', true);
+            } catch (\Throwable $e) {
+                report($e);
+                $request->session()->flash('booking_email_sent', false);
+                $request->session()->flash('booking_email_notice', 'Thanh toán đã ghi nhận nhưng gửi email thất bại. Vui lòng xem vé tại mục Vé của tôi.');
+            }
+        } else {
+            $request->session()->flash('booking_email_sent', false);
+            $request->session()->flash('booking_email_notice', 'Tài khoản chưa có email hợp lệ. Vé đã được kích hoạt — xem tại Vé của tôi.');
+        }
+
+        $request->session()->forget('booking_payment');
+        $request->session()->put('booking_invoice_id', $invoiceId);
 
         return redirect()->route('booking.success');
     }

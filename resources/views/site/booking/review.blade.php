@@ -13,9 +13,9 @@
             <p><strong>Tổng tiền:</strong> {{ number_format((int) $flow['price']) }} VND</p>
             <form method="post" action="{{ route('booking.confirm') }}" style="margin-top:1.5rem;">
                 @csrf
-                <button type="submit" class="cp-btn cp-btn--primary cp-btn--block">Xác nhận thanh toán tại quầy (tạo vé)</button>
+                <button type="submit" class="cp-btn cp-btn--primary cp-btn--block">Tiếp tục thanh toán (QR chuyển khoản demo)</button>
             </form>
-            <p style="margin-top:1rem;font-size:0.8rem;color:#94a3b8;">Luồng MoMo / ngân hàng có thể bổ sung sau.</p>
+            <p style="margin-top:1rem;font-size:0.8rem;color:#94a3b8;">Vé ở trạng thái chờ thanh toán cho đến khi bạn xác nhận đã chuyển khoản trên bước tiếp theo.</p>
         </div>
     </div>
 @endsection

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    /** Thông tin chuyển khoản giả (trang thanh toán QR demo) */
+    'fake_bank_transfer' => [
+        'bank_name' => 'Ngân hàng TMCP Demo Việt Nam',
+        'account_number' => '0123 4567 890',
+        'account_holder' => 'CONG TY CINEPASS DEMO',
+    ],
+
     'seat_rows' => [
         'A' => [[10, 10], [9, 10], [8, 10], [7, 10], [6, 10], [5, 10], [4, 10], [3, 10], [2, 10], [1, 10]],
         'B' => [[10, 10], [9, 10], [8, 10], [7, 10], [6, 10], [5, 10], [4, 10], [3, 10], [2, 10], [1, 10]],

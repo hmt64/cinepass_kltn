@@ -3,6 +3,11 @@
 @section('title', 'Trang chủ')
 
 @section('content')
+    @if($errors->has('booking'))
+        <div class="container" style="padding-top:1rem;">
+            <p class="cp-alert">{{ $errors->first('booking') }}</p>
+        </div>
+    @endif
     @include('partials.banner')
 
     <section class="container-fluid" style="background-color: #0f172a; padding: 0; margin: 0;">
