@@ -1,0 +1,298 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\DB;
+
+class CinepassDataService
+{
+    public function allGenres(): array
+    {
+        return DB::select('SELECT * FROM loaiphim WHERE 1 ORDER BY id ASC');
+    }
+
+    public function hotMovies(): array
+    {
+        return DB::select("
+            SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
+                   loaiphim.name, p.quoc_gia, p.gia_han_tuoi, COUNT(v.id) AS tong_so_ve
+            FROM phim p
+            INNER JOIN loaiphim ON loaiphim.id = p.id_loai
+            LEFT JOIN ve v ON v.id_phim = p.id
+            WHERE v.trang_thai IN (1, 2, 4)
+            GROUP BY p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
+                     loaiphim.name, p.quoc_gia, p.gia_han_tuoi
+            ORDER BY tong_so_ve DESC
+            LIMIT 6
+        ");
+    }
+
+    public function comingSoonMovies(): array
+    {
+        return DB::select("
+            SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
+                   loaiphim.name, p.quoc_gia, p.gia_han_tuoi
+            FROM phim p
+            INNER JOIN loaiphim ON loaiphim.id = p.id_loai
+            WHERE p.date_phat_hanh > CURDATE()
+        ");
+    }
+
+    public function nowShowingMovies(): array
+    {
+        return DB::select("
+            SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
+                   loaiphim.name, p.quoc_gia, p.gia_han_tuoi
+            FROM phim p
+            INNER JOIN loaiphim ON loaiphim.id = p.id_loai
+            WHERE p.date_phat_hanh < CURDATE()
+        ");
+    }
+
+    public function paginatedMovies(int $page = 1, int $perPage = 5): array
+    {
+        $offset = max(0, ($page - 1) * $perPage);
+
+        return DB::select("
+            SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
+                   loaiphim.name, p.quoc_gia, p.gia_han_tuoi, p.link_trailer
+            FROM phim p
+            INNER JOIN loaiphim ON loaiphim.id = p.id_loai
+            WHERE 1
+            ORDER BY p.id ASC
+            LIMIT ? OFFSET ?
+        ", [$perPage, $offset]);
+    }
+
+    public function searchMovies(string $keyword, int $genreId = 0): array
+    {
+        $sql = "
+            SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
+                   loaiphim.name, p.quoc_gia, p.gia_han_tuoi, p.link_trailer
+            FROM phim p
+            INNER JOIN loaiphim ON loaiphim.id = p.id_loai
+            WHERE 1 = 1
+        ";
+        $bindings = [];
+        if ($keyword !== '') {
+            $sql .= ' AND p.tieu_de LIKE ?';
+            $bindings[] = '%'.$keyword.'%';
+        }
+        if ($genreId > 0) {
+            $sql .= ' AND p.id_loai = ?';
+            $bindings[] = $genreId;
+        }
+        $sql .= ' ORDER BY p.id DESC';
+
+        return DB::select($sql, $bindings);
+    }
+
+    public function genreName(int $genreId): ?string
+    {
+        $row = DB::selectOne('SELECT name FROM loaiphim WHERE id = ?', [$genreId]);
+
+        return $row?->name;
+    }
+
+    public function movie(int $id): ?object
+    {
+        return DB::selectOne("
+            SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
+                   loaiphim.name, p.quoc_gia, p.gia_han_tuoi, p.link_trailer
+            FROM phim p
+            INNER JOIN loaiphim ON loaiphim.id = p.id_loai
+            WHERE p.id = ?
+        ", [$id]);
+    }
+
+    public function schedulesForMovie(int $movieId): array
+    {
+        return DB::select("
+            SELECT l.id, l.ngay_chieu, phim.tieu_de
+            FROM lichchieu l
+            LEFT JOIN phim ON phim.id = l.id_phim
+            WHERE l.id_phim = ?
+            ORDER BY l.ngay_chieu ASC
+        ", [$movieId]);
+    }
+
+    public function timeSlotsForSchedule(int $scheduleId): array
+    {
+        return DB::select("
+            SELECT g.id, g.id_lich_chieu, g.thoi_gian_chieu, lichchieu.ngay_chieu, g.id_phong
+            FROM khung_gio_chieu g
+            INNER JOIN lichchieu ON lichchieu.id = g.id_lich_chieu
+            INNER JOIN phongchieu ON phongchieu.id = g.id_phong
+            WHERE lichchieu.id = ?
+        ", [$scheduleId]);
+    }
+
+    public function bookingSummary(int $movieId, int $scheduleId, int $slotId): ?object
+    {
+        return DB::selectOne("
+            SELECT phim.id AS id_phim, phim.tieu_de, lichchieu.ngay_chieu, khung_gio_chieu.thoi_gian_chieu,
+                   lichchieu.id AS id_lichchieu, khung_gio_chieu.id AS id_gio
+            FROM phim
+            INNER JOIN lichchieu ON phim.id = lichchieu.id_phim
+            INNER JOIN khung_gio_chieu ON lichchieu.id = khung_gio_chieu.id_lich_chieu
+            WHERE phim.id = ? AND lichchieu.id = ? AND khung_gio_chieu.id = ?
+        ", [$movieId, $scheduleId, $slotId]);
+    }
+
+    /** @return list<string> */
+    public function lockedSeatCodes(int $slotId, int $scheduleId, int $movieId): array
+    {
+        $rows = DB::select("
+            SELECT ve.ghe FROM ve
+            JOIN khung_gio_chieu ON ve.id_thoi_gian_chieu = khung_gio_chieu.id
+            JOIN lichchieu ON lichchieu.id = khung_gio_chieu.id_lich_chieu
+            WHERE ve.trang_thai = 1
+              AND ve.id_thoi_gian_chieu = ?
+              AND lichchieu.id = ?
+              AND lichchieu.id_phim = ?
+        ", [$slotId, $scheduleId, $movieId]);
+
+        $locked = [];
+        foreach ($rows as $row) {
+            foreach (explode(',', (string) ($row->ghe ?? '')) as $seat) {
+                $seat = trim($seat);
+                if ($seat !== '') {
+                    $locked[] = $seat;
+                }
+            }
+        }
+
+        return $locked;
+    }
+
+    public function findCustomer(string $username, string $password): ?object
+    {
+        return DB::selectOne(
+            'SELECT * FROM taikhoan WHERE user = ? AND pass = ?',
+            [$username, $password]
+        );
+    }
+
+    public function findCustomerByEmail(string $email): ?object
+    {
+        return DB::selectOne('SELECT * FROM taikhoan WHERE email = ?', [$email]);
+    }
+
+    public function insertCustomer(string $email, string $username, string $password, string $name, string $phone, string $address): void
+    {
+        DB::insert(
+            'INSERT INTO taikhoan (email, user, pass, dia_chi, phone, name, vai_tro, img) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [$email, $username, $password, $address, $phone, $name, 0, '']
+        );
+    }
+
+    public function updateCustomer(int $id, string $username, string $email, string $phone, string $address): void
+    {
+        DB::update(
+            'UPDATE taikhoan SET user = ?, email = ?, phone = ?, dia_chi = ? WHERE id = ?',
+            [$username, $email, $phone, $address, $id]
+        );
+    }
+
+    public function customer(int $id): ?object
+    {
+        return DB::selectOne('SELECT * FROM taikhoan WHERE id = ?', [$id]);
+    }
+
+    public function currentPassword(int $id): ?string
+    {
+        $row = DB::selectOne('SELECT pass FROM taikhoan WHERE id = ?', [$id]);
+
+        return $row?->pass;
+    }
+
+    public function updatePassword(int $id, string $password): void
+    {
+        DB::update('UPDATE taikhoan SET pass = ? WHERE id = ?', [$password, $id]);
+    }
+
+    public function ticketsForCustomer(int $userId): array
+    {
+        return DB::select("
+            SELECT v.id, phim.tieu_de, lichchieu.ngay_chieu, khung_gio_chieu.thoi_gian_chieu, taikhoan.name,
+                   v.ghe, v.price, v.ngay_dat, v.combo, v.trang_thai, phongchieu.name AS tenphong
+            FROM ve v
+            LEFT JOIN khung_gio_chieu ON khung_gio_chieu.id = v.id_thoi_gian_chieu
+            LEFT JOIN taikhoan ON taikhoan.id = v.id_tk
+            LEFT JOIN phim ON phim.id = v.id_phim
+            LEFT JOIN lichchieu ON lichchieu.id = v.id_ngay_chieu
+            LEFT JOIN phongchieu ON phongchieu.id = khung_gio_chieu.id_phong
+            WHERE v.trang_thai IN (1, 2, 3, 4) AND v.id_tk = ?
+            ORDER BY v.id DESC
+        ", [$userId]);
+    }
+
+    public function ticketDetail(int $ticketId): ?object
+    {
+        return DB::selectOne("
+            SELECT v.id, v.id_tk, phim.tieu_de, lichchieu.ngay_chieu, v.price, v.ngay_dat, v.ghe, v.combo, taikhoan.name,
+                   khung_gio_chieu.thoi_gian_chieu, v.id_hd, v.trang_thai, phongchieu.name AS tenphong
+            FROM ve v
+            LEFT JOIN taikhoan ON taikhoan.id = v.id_tk
+            LEFT JOIN khung_gio_chieu ON khung_gio_chieu.id = v.id_thoi_gian_chieu
+            LEFT JOIN phim ON phim.id = v.id_phim
+            LEFT JOIN lichchieu ON lichchieu.id = khung_gio_chieu.id_lich_chieu
+            LEFT JOIN phongchieu ON phongchieu.id = khung_gio_chieu.id_phong
+            WHERE v.id = ?
+        ", [$ticketId]);
+    }
+
+    public function cancelTicket(int $ticketId): void
+    {
+        DB::update('UPDATE ve SET trang_thai = 3 WHERE ve.id = ?', [$ticketId]);
+    }
+
+    public function createInvoice(string $paidAt, float|int|string $amount): int
+    {
+        return (int) DB::table('hoa_don')->insertGetId([
+            'ngay_tt' => $paidAt,
+            'thanh_tien' => $amount,
+        ]);
+    }
+
+    public function seatUnitPrice(string $place): ?int
+    {
+        $letter = strtoupper(substr($place, 0, 1));
+        $num = (int) substr($place, 1);
+        $rows = config('cinepass.seat_rows', []);
+        if (! isset($rows[$letter])) {
+            return null;
+        }
+        foreach ($rows[$letter] as $pair) {
+            if (count($pair) >= 2 && (int) $pair[0] === $num) {
+                return (int) $pair[1];
+            }
+        }
+
+        return null;
+    }
+
+    public function createTicket(
+        float|int|string $price,
+        string $bookedAt,
+        string $seats,
+        int $userId,
+        int $slotId,
+        int $invoiceId,
+        int $scheduleId,
+        int $movieId,
+        ?string $combo
+    ): int {
+        return (int) DB::table('ve')->insertGetId([
+            'price' => $price,
+            'ngay_dat' => $bookedAt,
+            'ghe' => $seats,
+            'id_tk' => $userId,
+            'id_thoi_gian_chieu' => $slotId,
+            'id_hd' => $invoiceId,
+            'id_ngay_chieu' => $scheduleId,
+            'id_phim' => $movieId,
+            'combo' => $combo ?? '',
+        ]);
+    }
+}

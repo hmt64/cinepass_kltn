@@ -1,0 +1,50 @@
+<?php
+
+use App\Http\Controllers\Site\AccountController;
+use App\Http\Controllers\Site\BookingController;
+use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\MovieController;
+use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\TicketController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
+Route::get('/movies/now-showing', [MovieController::class, 'nowShowing'])->name('movies.now-showing');
+Route::get('/movies/coming-soon', [MovieController::class, 'comingSoon'])->name('movies.coming-soon');
+Route::get('/movies/genre/{genre}', [MovieController::class, 'byGenre'])->name('movies.by-genre');
+Route::get('/movies/{movie}', [MovieController::class, 'show'])->name('movies.show')->whereNumber('movie');
+
+Route::get('/booking/movies/{movie}', [BookingController::class, 'schedule'])->name('booking.schedule')->whereNumber('movie');
+Route::match(['get', 'post'], '/booking/movies/{movie}/seats', [BookingController::class, 'seats'])
+    ->middleware('customer')
+    ->name('booking.seats')
+    ->whereNumber('movie');
+
+Route::middleware('customer')->group(function () {
+    Route::get('/booking/review', [BookingController::class, 'review'])->name('booking.review');
+    Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
+});
+
+Route::get('/booking/success', [BookingController::class, 'success'])->name('booking.success');
+
+Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
+Route::get('/cinemas', [PageController::class, 'cinemas'])->name('pages.cinemas');
+Route::get('/news', [PageController::class, 'news'])->name('pages.news');
+
+Route::get('/account/login', [AccountController::class, 'loginForm'])->name('account.login');
+Route::post('/account/login', [AccountController::class, 'login'])->name('account.login.submit');
+Route::get('/account/register', [AccountController::class, 'registerForm'])->name('account.register');
+Route::post('/account/register', [AccountController::class, 'register'])->name('account.register.submit');
+Route::post('/account/logout', [AccountController::class, 'logout'])->name('account.logout');
+
+Route::middleware('customer')->group(function () {
+    Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
+    Route::post('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::match(['get', 'post'], '/account/change-password', [AccountController::class, 'changePassword'])->name('account.change-password');
+
+    Route::get('/my-tickets', [TicketController::class, 'index'])->name('tickets.index');
+    Route::get('/my-tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show')->whereNumber('ticket');
+    Route::post('/my-tickets/{ticket}/cancel', [TicketController::class, 'cancel'])->name('tickets.cancel')->whereNumber('ticket');
+});
