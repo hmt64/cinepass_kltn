@@ -41,7 +41,8 @@ class BookingController extends Controller
         $summary = $this->data->bookingSummary($movie, $scheduleId, $slotId);
         abort_if($summary === null, 404);
 
-        $locked = $this->data->lockedSeatCodes($slotId, $scheduleId, $movie);
+        $seatStatuses = $this->data->seatHoldStatusByCode($slotId, $scheduleId, $movie);
+        $locked = array_keys($seatStatuses);
 
         if ($request->isMethod('post')) {
             $seats = $request->input('ten_ghe', []);
@@ -87,7 +88,7 @@ class BookingController extends Controller
         return view('site.booking.seats', [
             'movie' => $this->data->movie($movie),
             'summary' => $summary,
-            'lockedSeats' => $locked,
+            'seatStatuses' => $seatStatuses,
             'seatRows' => config('cinepass.seat_rows', []),
         ]);
     }

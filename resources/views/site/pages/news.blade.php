@@ -7,7 +7,6 @@
         <div class="container cp-page__inner">
             <header class="cp-page-header">
                 <h1 class="cp-hero-title">Tin tức &amp; khuyến mãi</h1>
-                <p class="cp-hero-sub">Cập nhật ưu đãi và hoạt động rạp</p>
             </header>
             <article class="cp-card cp-card--article cp-card--narrow">
                 <h2 style="margin-top:0;">Chào mừng đến với CinePass</h2>

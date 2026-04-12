@@ -11,7 +11,14 @@
 
             <form method="post" action="{{ url()->current() }}?{{ http_build_query(request()->only(['schedule_id','slot_id'])) }}">
                 @csrf
-                @include('partials.seat-map', ['lockedSeats' => $lockedSeats, 'seatRows' => $seatRows])
+                <div class="cp-seat-legend" aria-label="Chú thích màu ghế">
+                    <span class="cp-seat-legend__title">Chú thích:</span>
+                    <span class="cp-seat-legend__item"><span class="cp-seat-legend__swatch cp-seat-legend__swatch--free"></span> Ghế trống</span>
+                    <span class="cp-seat-legend__item"><span class="cp-seat-legend__swatch cp-seat-legend__swatch--picked"></span> Ghế bạn đang chọn</span>
+                    <span class="cp-seat-legend__item"><span class="cp-seat-legend__swatch cp-seat-legend__swatch--held"></span> Đang chờ thanh toán (người khác)</span>
+                    <span class="cp-seat-legend__item"><span class="cp-seat-legend__swatch cp-seat-legend__swatch--paid"></span> Đã thanh toán / đã dùng</span>
+                </div>
+                @include('partials.seat-map', ['seatStatuses' => $seatStatuses, 'seatRows' => $seatRows])
 
                 <div class="cp-seat-summary">
                     <p><strong>Phim:</strong> {{ $summary->tieu_de }}</p>
@@ -47,7 +54,7 @@
         document.getElementById('giaghe').value = total;
         document.getElementById('price-display').textContent = total.toLocaleString('vi-VN');
     }
-    document.querySelectorAll('.sits__place:not(.sits-state--not)').forEach(function (el) {
+    document.querySelectorAll('.sits__place:not(.sits-state--paid):not(.sits-state--held)').forEach(function (el) {
         el.addEventListener('click', function () {
             el.classList.toggle('sits-picked');
             rebuild();

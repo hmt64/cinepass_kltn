@@ -13,11 +13,6 @@
                         Danh sách phim
                     @endif
                 </h1>
-                @if(!empty($genreName))
-                    <p class="cp-hero-sub">Lọc theo thể loại — có thể kết hợp ô tìm kiếm</p>
-                @else
-                    <p class="cp-hero-sub">Tìm theo tên hoặc chuyển trang để xem thêm</p>
-                @endif
             </header>
 
             <form class="cp-toolbar" method="get" action="{{ $genreId > 0 ? route('movies.by-genre', ['genre' => $genreId]) : route('movies.index') }}">

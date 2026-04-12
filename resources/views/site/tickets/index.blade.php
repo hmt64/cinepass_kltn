@@ -7,7 +7,6 @@
         <div class="container cp-page__inner" style="max-width:960px;">
             <header class="cp-page-header">
                 <h1 class="cp-hero-title">Vé đã mua</h1>
-                <p class="cp-hero-sub">Theo dõi lịch chiếu và trạng thái vé</p>
             </header>
             <div class="cp-table-wrap">
                 <table class="cp-table">

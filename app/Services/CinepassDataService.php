@@ -139,30 +139,46 @@ class CinepassDataService
         ", [$movieId, $scheduleId, $slotId]);
     }
 
-    /** @return list<string> */
-    public function lockedSeatCodes(int $slotId, int $scheduleId, int $movieId): array
+    /**
+     * Ghế không được chọn: map mã ghế (VD A01) => 'paid' | 'held'.
+     * paid: đã thanh toán / đã dùng (1, 2). held: chờ thanh toán — đang giữ bởi người khác (0).
+     *
+     * @return array<string, 'paid'|'held'>
+     */
+    public function seatHoldStatusByCode(int $slotId, int $scheduleId, int $movieId): array
     {
         $rows = DB::select("
-            SELECT ve.ghe FROM ve
+            SELECT ve.ghe, ve.trang_thai FROM ve
             JOIN khung_gio_chieu ON ve.id_thoi_gian_chieu = khung_gio_chieu.id
             JOIN lichchieu ON lichchieu.id = khung_gio_chieu.id_lich_chieu
-            WHERE ve.trang_thai = 1
+            WHERE ve.trang_thai IN (0, 1, 2)
               AND ve.id_thoi_gian_chieu = ?
               AND lichchieu.id = ?
               AND lichchieu.id_phim = ?
         ", [$slotId, $scheduleId, $movieId]);
 
-        $locked = [];
+        $map = [];
         foreach ($rows as $row) {
+            $st = (int) ($row->trang_thai ?? -1);
+            $type = in_array($st, [1, 2], true) ? 'paid' : 'held';
             foreach (explode(',', (string) ($row->ghe ?? '')) as $seat) {
-                $seat = trim($seat);
-                if ($seat !== '') {
-                    $locked[] = $seat;
+                $seat = strtoupper(trim($seat));
+                if ($seat === '') {
+                    continue;
+                }
+                if (! isset($map[$seat]) || $type === 'paid') {
+                    $map[$seat] = $type;
                 }
             }
         }
 
-        return $locked;
+        return $map;
+    }
+
+    /** @return list<string> */
+    public function lockedSeatCodes(int $slotId, int $scheduleId, int $movieId): array
+    {
+        return array_keys($this->seatHoldStatusByCode($slotId, $scheduleId, $movieId));
     }
 
     public function findCustomer(string $username, string $password): ?object

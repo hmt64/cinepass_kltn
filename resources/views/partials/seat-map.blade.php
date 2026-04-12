@@ -1,4 +1,4 @@
-@props(['lockedSeats' => [], 'seatRows' => []])
+@props(['seatStatuses' => [], 'seatRows' => []])
 
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@500;700&display=swap');
@@ -16,9 +16,17 @@
         margin: 0 5px !important; border-radius: 6px !important; font-size: 15px !important; font-weight: 700 !important;
         cursor: pointer; transition: 0.2s;
     }
-    .sits__place.sits-state--not { background: #313a4b !important; color: #000 !important; cursor: not-allowed !important; pointer-events: none; }
-    .sits__place.sits-state--your, .sits__place:hover:not(.sits-state--not) {
-        background: #ffd564 !important; color: #0b1220 !important;
+    .sits__place.sits-state--paid {
+        background: #dc2626 !important; color: #fff !important; cursor: not-allowed !important; pointer-events: none;
+    }
+    .sits__place.sits-state--held {
+        background: #eab308 !important; color: #1c1917 !important; cursor: not-allowed !important; pointer-events: none;
+    }
+    .sits__place.sits-picked {
+        background: #4ade80 !important; color: #052e16 !important;
+    }
+    .sits__place:hover:not(.sits-state--paid):not(.sits-state--held):not(.sits-picked) {
+        background: #e2e8f0 !important; color: #0f172a !important;
     }
     .sits__indecator { color: #fff !important; width: 34px; text-align: center; font-weight: 700; font-family: Oswald, sans-serif; font-size: 16px !important; }
     /*
@@ -42,11 +50,8 @@
     .place-form-area .sits .sits__row .sits__place:hover {
         text-indent: 0 !important;
     }
-    .place-form-area .sits .sits__row .sits-state--not {
-        text-indent: 0 !important;
-        color: #1a1d29 !important;
-    }
-    .place-form-area .sits .sits__row .sits-state--not:hover {
+    .place-form-area .sits .sits__row .sits-state--paid,
+    .place-form-area .sits .sits__row .sits-state--held {
         text-indent: 0 !important;
     }
 </style>
@@ -64,8 +69,11 @@
                             $place = $rowLabel.$seatNum;
                             $price = $seatData[1];
                             $class = 'sits__place';
-                            if (in_array($place, $lockedSeats, true)) {
-                                $class .= ' sits-state--not';
+                            $st = $seatStatuses[$place] ?? null;
+                            if ($st === 'paid') {
+                                $class .= ' sits-state--paid';
+                            } elseif ($st === 'held') {
+                                $class .= ' sits-state--held';
                             }
                         @endphp
                         <span class="{{ $class }}" data-place="{{ $place }}" data-price="{{ $price }}">{{ $place }}</span>

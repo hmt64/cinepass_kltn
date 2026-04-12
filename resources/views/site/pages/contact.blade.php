@@ -16,7 +16,6 @@
         <div class="container cp-page__inner">
             <header class="cp-page-header">
                 <h1 class="cp-hero-title">Liên hệ</h1>
-                <p class="cp-hero-sub">CinePass — hỗ trợ nhanh qua điện thoại, Zalo và Facebook</p>
             </header>
 
             <div class="cp-contact-wrap">
