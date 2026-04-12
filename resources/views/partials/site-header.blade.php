@@ -5,7 +5,7 @@
 <style>
     /* Giữ bố cục header custom (mã cũ header.php) và ghi đè gozha-nav / style3860 */
     .header-wrapper {
-        background-color: #0f1d2f;
+        background-color: #0f172a;
         color: #fff;
         font-family: Arial, sans-serif;
     }
@@ -17,7 +17,7 @@
         align-items: center;
         position: relative;
         color: #333;
-        font-size: 14px;
+        font-size: 15px;
     }
     .header-top-banner .btn-open {
         margin-left: 15px;
@@ -96,7 +96,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 13px;
+        font-size: 15px;
     }
     .btn-combo {
         background-color: #7c3aed;
@@ -108,7 +108,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 13px;
+        font-size: 15px;
     }
     .search-box-wrap { position: relative; }
     .search-box-wrap input {
@@ -120,6 +120,7 @@
         border-radius: 25px;
         width: 220px;
         outline: none;
+        font-size: 15px;
     }
     .search-box-wrap input::placeholder {
         color: #64748b;
@@ -146,13 +147,13 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 14px;
+        font-size: 16px;
     }
     .lang-select {
         display: flex;
         align-items: center;
         gap: 5px;
-        font-size: 14px;
+        font-size: 16px;
     }
 
     .header-wrapper #navigation-box {
@@ -182,7 +183,7 @@
     .header-wrapper ul#navigation > li > a {
         color: #fff;
         text-decoration: none;
-        font-size: 15px;
+        font-size: 17px;
         font-weight: 500;
         text-transform: capitalize;
         padding: 8px 0 !important;

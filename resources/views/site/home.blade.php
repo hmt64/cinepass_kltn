@@ -16,27 +16,68 @@
             .movie-card-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: all 0.5s ease; }
             .movie-card-item:hover img { filter: blur(5px) brightness(0.2); transform: scale(1.1); }
             .badges-pos { position: absolute; top: 12px; left: 12px; z-index: 5; display: flex; font-family: Oswald, sans-serif; font-weight: 700; }
-            .b-2d { background: #ffb700; color: #000; padding: 3px 8px; border-radius: 4px 0 0 4px; font-size: 13px; }
-            .b-age { background: #e50914; color: #fff; padding: 3px 8px; border-radius: 0 4px 4px 0; font-size: 13px; }
+            .b-2d { background: #ffb700; color: #000; padding: 3px 8px; border-radius: 4px 0 0 4px; font-size: 14px; }
+            .b-age { background: #e50914; color: #fff; padding: 3px 8px; border-radius: 0 4px 4px 0; font-size: 14px; }
             .movie-info-overlay {
                 position: absolute; inset: 0; padding: 30px 20px; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
                 background: rgba(0,0,0,0.4); opacity: 0; visibility: hidden; transition: all 0.4s ease; z-index: 10;
             }
             .movie-card-item:hover .movie-info-overlay { opacity: 1; visibility: visible; }
             .movie-info-overlay h3 { font-family: Oswald, sans-serif; font-size: 20px; color: #fff; text-transform: uppercase; margin-bottom: 20px; width: 100%; border-bottom: 1px solid rgba(255,183,0,0.6); padding-bottom: 10px; text-align: left; }
-            .info-detail-row { display: flex; align-items: center; margin-bottom: 15px; font-size: 14px; color: #eee; width: 100%; }
+            .info-detail-row { display: flex; align-items: center; margin-bottom: 15px; font-size: 16px; color: #f3f4f6; width: 100%; }
             .info-detail-row i { width: 30px; color: #ffb700; font-size: 18px; }
-            .btn-buy-now-custom { margin-top: auto; width: 100%; background: #ffb700; color: #000; text-align: center; padding: 10px 0; text-decoration: none !important; font-weight: 700; text-transform: uppercase; border-radius: 5px; font-size: 13px; }
+            .btn-buy-now-custom { margin-top: auto; width: 100%; background: #ffb700; color: #000; text-align: center; padding: 10px 0; text-decoration: none !important; font-weight: 700; text-transform: uppercase; border-radius: 5px; font-size: 15px; }
             .upcoming-section { background: #111827; padding: 60px 0; position: relative; }
             .slider-box { overflow: hidden; margin: 0 60px; }
             .slider-row { display: flex; transition: transform 0.5s ease; }
-            .slider-item { flex: 0 0 25%; max-width: 25%; padding: 0 15px; box-sizing: border-box; }
-            .release-text { text-align: center; color: #ffb700; font-weight: 700; font-size: 13px; margin-top: 15px; }
-            .title-bottom { text-align: center; margin-top: 5px; font-weight: 700; text-transform: uppercase; font-size: 15px; }
-            .title-bottom a { color: #fff; text-decoration: none; }
+            .slider-item {
+                flex: 0 0 25%;
+                max-width: 25%;
+                padding: 0 15px;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .release-text {
+                text-align: center !important;
+                color: #ffb700;
+                font-weight: 700;
+                font-size: 15px;
+                margin-top: 15px;
+                width: 100%;
+                max-width: 230px;
+                margin-left: auto;
+                margin-right: auto;
+                line-height: 1.45;
+            }
+            .title-bottom {
+                text-align: center !important;
+                margin-top: 8px;
+                font-weight: 700;
+                text-transform: uppercase;
+                font-size: 17px;
+                width: 100%;
+                max-width: 230px;
+                margin-left: auto;
+                margin-right: auto;
+                line-height: 1.35;
+                word-wrap: break-word;
+            }
+            .title-bottom a {
+                color: #fff;
+                text-decoration: none;
+                display: inline-block;
+                text-align: center !important;
+            }
             .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 45px; height: 45px; background: rgba(255,255,255,0.1); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 20; font-size: 20px; }
             .nav-l { left: 20px; } .nav-r { right: 20px; }
-            @media (max-width: 768px) { .slider-item { flex: 0 0 50%; max-width: 50%; } .movie-card-item { width: 170px; height: 260px; } }
+            @media (max-width: 768px) {
+                .slider-item { flex: 0 0 50%; max-width: 50%; }
+                .movie-card-item { width: 170px; height: 260px; }
+                .release-text,
+                .title-bottom { max-width: 170px; }
+            }
         </style>
 
         <div class="movie-main-container">

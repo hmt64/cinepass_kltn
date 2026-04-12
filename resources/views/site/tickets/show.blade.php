@@ -3,22 +3,28 @@
 @section('title', 'Chi tiết vé')
 
 @section('content')
-    <section class="container" style="padding:40px 15px;max-width:640px;margin:0 auto;color:#fff;">
-        <h1 style="color:#e2ea3c;">Chi tiết vé #{{ $ticket->id }}</h1>
-        <p><strong>Phim:</strong> {{ $ticket->tieu_de }}</p>
-        <p><strong>Ngày chiếu:</strong> {{ $ticket->ngay_chieu }}</p>
-        <p><strong>Giờ:</strong> {{ $ticket->thoi_gian_chieu }}</p>
-        <p><strong>Phòng:</strong> {{ $ticket->tenphong }}</p>
-        <p><strong>Ghế:</strong> {{ $ticket->ghe }}</p>
-        <p><strong>Combo:</strong> {{ $ticket->combo }}</p>
-        <p><strong>Giá:</strong> {{ number_format((float) $ticket->price) }} VND</p>
-        <p><strong>Trạng thái:</strong> {{ $ticket->trang_thai }}</p>
+    <div class="cp-page">
+        <div class="container cp-page__inner" style="max-width:640px;">
+            <div class="cp-card">
+                <header class="cp-page-header" style="margin-bottom:1rem;">
+                    <h1 class="cp-hero-title" style="font-size:1.5rem;">Vé #{{ $ticket->id }}</h1>
+                </header>
+                <p><strong style="color:#facc15;">Phim</strong> {{ $ticket->tieu_de }}</p>
+                <p><strong style="color:#facc15;">Ngày chiếu</strong> {{ $ticket->ngay_chieu }}</p>
+                <p><strong style="color:#facc15;">Giờ</strong> {{ $ticket->thoi_gian_chieu }}</p>
+                <p><strong style="color:#facc15;">Phòng</strong> {{ $ticket->tenphong }}</p>
+                <p><strong style="color:#facc15;">Ghế</strong> {{ $ticket->ghe }}</p>
+                <p><strong style="color:#facc15;">Combo</strong> {{ $ticket->combo ?: '—' }}</p>
+                <p><strong style="color:#facc15;">Giá</strong> {{ number_format((float) $ticket->price) }} VND</p>
+                <p><strong style="color:#facc15;">Trạng thái</strong> {{ $ticket->trang_thai }}</p>
 
-        @if((int) $ticket->trang_thai !== 3)
-            <form method="post" action="{{ route('tickets.cancel', ['ticket' => $ticket->id]) }}" onsubmit="return confirm('Hủy vé này?');" style="margin-top:20px;">
-                @csrf
-                <button type="submit" name="capnhat" value="1" style="background:#e50914;color:#fff;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;">Hủy vé</button>
-            </form>
-        @endif
-    </section>
+                @if((int) $ticket->trang_thai !== 3)
+                    <form method="post" action="{{ route('tickets.cancel', ['ticket' => $ticket->id]) }}" onsubmit="return confirm('Hủy vé này?');" style="margin-top:1.5rem;">
+                        @csrf
+                        <button type="submit" name="capnhat" value="1" class="cp-btn" style="background:#dc2626;color:#fff;">Hủy vé</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </div>
 @endsection

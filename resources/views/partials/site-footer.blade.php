@@ -17,7 +17,7 @@
     }
     .footer-brand span { color: #fcee21; }
 
-    .footer-slogan { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; color: #e0e0e0; }
+    .footer-slogan { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; color: #e8eaed; }
 
     .btn-cine-group { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
 
@@ -47,11 +47,11 @@
 
     .footer-nav-list { list-style: none; padding: 0; margin: 0; }
     .footer-nav-list li { margin-bottom: 12px; }
-    .footer-nav-list a { color: #d1d5db; text-decoration: none; font-size: 14px; transition: 0.3s; }
+    .footer-nav-list a { color: #e5e7eb; text-decoration: none; font-size: 16px; transition: 0.3s; }
     .footer-nav-list a:hover { color: #fcee21; padding-left: 5px; }
 
     .copy {
-        text-align: center; font-size: 13px; color: #9ca3af;
+        text-align: center; font-size: 15px; color: #cbd5e1;
         border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 20px; margin-top: 20px;
     }
 

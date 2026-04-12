@@ -3,23 +3,31 @@
 @section('title', 'Tài khoản')
 
 @section('content')
-    <section class="container" style="max-width:560px;margin:40px auto;padding:20px;color:#fff;">
-        <h1>Cập nhật tài khoản</h1>
-        @isset($thongbao)
-            <p style="color:#4ade80;">{{ $thongbao }}</p>
-        @endisset
-        <form method="post" action="{{ route('account.profile.update') }}">
-            @csrf
-            <input type="hidden" name="id" value="{{ $account['id'] }}">
-            <label>Tên đăng nhập</label><br>
-            <input name="user" value="{{ old('user', $account['user'] ?? '') }}" style="width:100%;padding:10px;margin:8px 0;"><br>
-            <label>Email</label><br>
-            <input name="email" value="{{ old('email', $account['email'] ?? '') }}" style="width:100%;padding:10px;margin:8px 0;"><br>
-            <label>Số điện thoại</label><br>
-            <input name="phone" value="{{ old('phone', $account['phone'] ?? '') }}" style="width:100%;padding:10px;margin:8px 0;"><br>
-            <label>Địa chỉ</label><br>
-            <input name="dia_chi" value="{{ old('dia_chi', $account['dia_chi'] ?? '') }}" style="width:100%;padding:10px;margin:8px 0;"><br>
-            <button type="submit" name="capnhat" value="1" style="margin-top:16px;padding:10px 24px;">Cập nhật</button>
-        </form>
-    </section>
+    <div class="cp-page">
+        <div class="container cp-page__inner">
+            <header class="cp-page-header">
+                <h1 class="cp-hero-title" style="font-size:1.5rem;">Cập nhật tài khoản</h1>
+            </header>
+            <div class="cp-card cp-form-stack">
+                @isset($thongbao)
+                    <p class="cp-flash-ok">{{ $thongbao }}</p>
+                @endisset
+                <form method="post" action="{{ route('account.profile.update') }}">
+                    @csrf
+                    <input type="hidden" name="id" value="{{ $account['id'] }}">
+                    <label class="cp-label" for="prof-user">Tên đăng nhập</label>
+                    <input id="prof-user" class="cp-input-dark" name="user" value="{{ old('user', $account['user'] ?? '') }}" required>
+                    <label class="cp-label" for="prof-email">Email</label>
+                    <input id="prof-email" class="cp-input-dark" name="email" type="email" value="{{ old('email', $account['email'] ?? '') }}" required>
+                    <label class="cp-label" for="prof-phone">Số điện thoại</label>
+                    <input id="prof-phone" class="cp-input-dark" name="phone" value="{{ old('phone', $account['phone'] ?? '') }}" required>
+                    <label class="cp-label" for="prof-dc">Địa chỉ</label>
+                    <input id="prof-dc" class="cp-input-dark" name="dia_chi" value="{{ old('dia_chi', $account['dia_chi'] ?? '') }}" required>
+                    <div style="margin-top:1.5rem;">
+                        <button type="submit" name="capnhat" value="1" class="cp-btn cp-btn--primary">Cập nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection

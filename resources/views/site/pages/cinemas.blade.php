@@ -3,13 +3,20 @@
 @section('title', 'Rạp chiếu')
 
 @section('content')
-    <section class="container" style="padding:40px 15px;max-width:900px;margin:0 auto;color:#fff;background:#0f172a;min-height:50vh;">
-        <h1 style="font-family:Oswald,sans-serif;color:#e2ea3c;">Hệ thống rạp CinePass</h1>
-        <p>Trang giới thiệu rạp — nội dung chi tiết có thể chỉnh sửa từ mã nguồn cũ (file rapchieu.php đang trống).</p>
-        <ul style="line-height:1.8;">
-            <li>CinePass Nguyễn Văn Bảo</li>
-            <li>CinePass Parkcity Hà Nội</li>
-            <li>CinePass Quốc Thanh (TP.HCM)</li>
-        </ul>
-    </section>
+    <div class="cp-page">
+        <div class="container cp-page__inner">
+            <header class="cp-page-header">
+                <h1 class="cp-hero-title">Hệ thống rạp</h1>
+                <p class="cp-hero-sub">CinePass — trải nghiệm xem phim hiện đại</p>
+            </header>
+            <div class="cp-card cp-card--narrow">
+                <p>Trang giới thiệu rạp. Bạn có thể bổ sung nội dung chi tiết từ mã nguồn cũ khi cần.</p>
+                <ul class="cp-list-check">
+                    <li>CinePass Nguyễn Văn Bảo</li>
+                    <li>CinePass Parkcity Hà Nội</li>
+                    <li>CinePass Quốc Thanh (TP.HCM)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 @endsection

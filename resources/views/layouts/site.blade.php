@@ -16,6 +16,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('site/rs-plugin/css/settings.css') }}" media="screen" />
     <link rel="stylesheet" href="{{ asset('site/css/style3860.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('site/css/dv.css') }}">
+    <link rel="stylesheet" href="{{ asset('site/css/cinepass-pages.css') }}?v=4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     <script src="{{ asset('site/js/external/modernizr.custom.js') }}"></script>
@@ -26,6 +27,36 @@
         }
     </script>
     @stack('styles')
+    <style>
+        /* Trang site: nền full width (override login-ui2 body #f7f8f9 → viền trắng hai bên) */
+        html,
+        body {
+            background-color: #0f172a !important;
+        }
+        .wrapper {
+            background-color: #0f172a;
+            min-height: 100vh;
+        }
+        .site-main {
+            background-color: #0f172a;
+        }
+        /* Ghi đè dv.css & theme: chữ nội dung trang rõ hơn */
+        .site-main p,
+        .site-main li,
+        .site-main dd,
+        .site-main dt {
+            font-size: 1.0625rem !important;
+            line-height: 1.6 !important;
+        }
+        .footer-wrapper .footer-nav-list a {
+            font-size: 1rem !important;
+        }
+        .footer-wrapper .footer-slogan,
+        .footer-wrapper .copy,
+        .footer-wrapper .login-edition {
+            font-size: 0.98rem !important;
+        }
+    </style>
 </head>
 <body>
     <div class="wrapper">
