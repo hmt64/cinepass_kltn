@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminCustomerController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminGenreController;
+use App\Http\Controllers\Admin\AdminMovieController;
 use App\Http\Controllers\Site\AccountController;
 use App\Http\Controllers\Site\BookingController;
 use App\Http\Controllers\Site\HomeController;
@@ -47,4 +52,18 @@ Route::middleware('customer')->group(function () {
     Route::get('/my-tickets', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/my-tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show')->whereNumber('ticket');
     Route::post('/my-tickets/{ticket}/cancel', [TicketController::class, 'cancel'])->name('tickets.cancel')->whereNumber('ticket');
+});
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'loginForm'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+
+    Route::middleware('admin')->group(function () {
+        Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('genres', AdminGenreController::class)->except(['show']);
+        Route::resource('movies', AdminMovieController::class)->except(['show']);
+        Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    });
 });
