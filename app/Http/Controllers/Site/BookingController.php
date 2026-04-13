@@ -21,16 +21,25 @@ class BookingController extends Controller
         $phim = $this->data->movie($movie);
         abort_if($phim === null, 404);
 
-        $realtime = now()->format('Y-m-d H:i:s');
+        $today = now()->format('Y-m-d');
+        $allSchedules = $this->data->schedulesForMovie($movie);
+        $schedules = array_values(array_filter(
+            $allSchedules,
+            static fn ($row) => substr((string) ($row->ngay_chieu ?? ''), 0, 10) >= $today
+        ));
+
         $scheduleId = (int) $request->query('schedule_id', 0);
+        $allowedIds = array_map(static fn ($row) => (int) $row->id, $schedules);
+        if ($scheduleId > 0 && ! in_array($scheduleId, $allowedIds, true)) {
+            $scheduleId = 0;
+        }
         $timeSlots = $scheduleId > 0 ? $this->data->timeSlotsForSchedule($scheduleId) : [];
 
         return view('site.booking.schedule', [
             'movie' => $phim,
-            'schedules' => $this->data->schedulesForMovie($movie),
+            'schedules' => $schedules,
             'timeSlots' => $timeSlots,
             'activeScheduleId' => $scheduleId,
-            'realtime' => $realtime,
         ]);
     }
 

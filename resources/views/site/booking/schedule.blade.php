@@ -22,19 +22,18 @@
                 <h3 class="cp-booking-panel__title">Lịch chiếu</h3>
                 <div class="cp-date-row">
                     @forelse($schedules as $l)
-                        @if($l->ngay_chieu > $realtime)
-                            @php
-                                $ts = strtotime($l->ngay_chieu);
-                                $df = date('d/m', $ts);
-                                $dayEn = date('l', $ts);
-                                $dayVn = $daysVn[$dayEn] ?? $dayEn;
-                                $active = (int) $activeScheduleId === (int) $l->id ? 'active' : '';
-                            @endphp
-                            <a href="{{ route('booking.schedule', ['movie' => $movie->id, 'schedule_id' => $l->id]) }}" class="cp-date-chip {{ $active }}">
-                                <span class="cp-date-chip__d">{{ $df }}</span>
-                                <span class="cp-date-chip__w">{{ $dayVn }}</span>
-                            </a>
-                        @endif
+                        @php
+                            $ngay = substr((string) $l->ngay_chieu, 0, 10);
+                            $ts = strtotime($ngay);
+                            $df = date('d/m', $ts);
+                            $dayEn = date('l', $ts);
+                            $dayVn = $daysVn[$dayEn] ?? $dayEn;
+                            $active = (int) $activeScheduleId === (int) $l->id ? 'active' : '';
+                        @endphp
+                        <a href="{{ route('booking.schedule', ['movie' => $movie->id, 'schedule_id' => $l->id]) }}" class="cp-date-chip {{ $active }}">
+                            <span class="cp-date-chip__d">{{ $df }}</span>
+                            <span class="cp-date-chip__w">{{ $dayVn }}</span>
+                        </a>
                     @empty
                         <p class="cp-hint" style="font-style:normal;color:#fde68a;">Phim hiện chưa có lịch chiếu mới.</p>
                     @endforelse

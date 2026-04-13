@@ -40,7 +40,8 @@
             </select>
 
             <label for="link_trailer">Link trailer</label>
-            <input id="link_trailer" type="text" name="link_trailer" value="{{ old('link_trailer', $movie->link_trailer ?? '') }}">
+            <input id="link_trailer" type="text" name="link_trailer" value="{{ old('link_trailer', $movie->link_trailer ?? '') }}" placeholder="URL YouTube hoặc mã iframe">
+            <p style="font-size:12px;color:#94a3b8;margin-top:4px;">URL YouTube sẽ được nhúng trên trang phim; hoặc dán trực tiếp thẻ &lt;iframe&gt;…&lt;/iframe&gt;.</p>
 
             <label for="mo_ta">Mô tả</label>
             <textarea id="mo_ta" name="mo_ta" required>{{ old('mo_ta', $movie->mo_ta) }}</textarea>
