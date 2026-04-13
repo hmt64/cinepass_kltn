@@ -46,6 +46,13 @@
         <a href="{{ route('admin.genres.index') }}">Thể loại phim</a>
         <a href="{{ route('admin.movies.index') }}">Phim</a>
         <a href="{{ route('admin.news.index') }}">Tin tức</a>
+        <a href="{{ route('admin.raps.index') }}">Rạp chiếu</a>
+        <a href="{{ route('admin.rooms.index') }}">Phòng chiếu</a>
+        <a href="{{ route('admin.schedules.index') }}">Lịch chiếu</a>
+        <a href="{{ route('admin.time-slots.index') }}">Khung giờ chiếu</a>
+        @if((int) (session('admin')['vai_tro'] ?? 0) === 1)
+            <a href="{{ route('admin.staff.index') }}">Tài khoản quản trị</a>
+        @endif
         <a href="{{ route('admin.customers.index') }}">Khách hàng</a>
         <form method="post" action="{{ route('admin.logout') }}" style="margin-top: 28px; padding: 0 20px;">
             @csrf

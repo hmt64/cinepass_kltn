@@ -233,4 +233,275 @@ class AdminDataService
         }
         DB::delete('DELETE FROM tin_tuc WHERE id = ?', [$id]);
     }
+
+    // --- Rạp chiếu ---
+
+    /** @return list<object> */
+    public function allRaps(): array
+    {
+        if (! Schema::hasTable('rapchieu')) {
+            return [];
+        }
+
+        return DB::select('SELECT * FROM rapchieu ORDER BY id ASC');
+    }
+
+    public function rap(int $id): ?object
+    {
+        if (! Schema::hasTable('rapchieu')) {
+            return null;
+        }
+
+        return DB::selectOne('SELECT * FROM rapchieu WHERE id = ?', [$id]);
+    }
+
+    public function insertRap(string $name, ?string $diaChi): void
+    {
+        DB::table('rapchieu')->insert([
+            'name' => $name,
+            'dia_chi' => ($diaChi !== null && $diaChi !== '') ? $diaChi : null,
+        ]);
+    }
+
+    public function updateRap(int $id, string $name, ?string $diaChi): void
+    {
+        DB::table('rapchieu')->where('id', $id)->update([
+            'name' => $name,
+            'dia_chi' => ($diaChi !== null && $diaChi !== '') ? $diaChi : null,
+        ]);
+    }
+
+    public function deleteRap(int $id): void
+    {
+        DB::delete('DELETE FROM rapchieu WHERE id = ?', [$id]);
+    }
+
+    public function countRoomsInRap(int $rapId): int
+    {
+        if (! Schema::hasColumn('phongchieu', 'id_rap')) {
+            return 0;
+        }
+
+        return (int) DB::table('phongchieu')->where('id_rap', $rapId)->count();
+    }
+
+    // --- Phòng chiếu ---
+
+    /** @return list<object> */
+    public function allRooms(): array
+    {
+        if (Schema::hasColumn('phongchieu', 'id_rap') && Schema::hasTable('rapchieu')) {
+            return DB::select('
+                SELECT p.*, r.name AS ten_rap
+                FROM phongchieu p
+                LEFT JOIN rapchieu r ON r.id = p.id_rap
+                ORDER BY p.id ASC
+            ');
+        }
+
+        return DB::select('SELECT * FROM phongchieu ORDER BY id ASC');
+    }
+
+    public function room(int $id): ?object
+    {
+        return DB::selectOne('SELECT * FROM phongchieu WHERE id = ?', [$id]);
+    }
+
+    public function insertRoom(string $name, ?int $idRap): void
+    {
+        $payload = ['name' => $name];
+        if (Schema::hasColumn('phongchieu', 'id_rap')) {
+            $payload['id_rap'] = $idRap;
+        }
+        DB::table('phongchieu')->insert($payload);
+    }
+
+    public function updateRoom(int $id, string $name, ?int $idRap): void
+    {
+        $payload = ['name' => $name];
+        if (Schema::hasColumn('phongchieu', 'id_rap')) {
+            $payload['id_rap'] = $idRap;
+        }
+        DB::table('phongchieu')->where('id', $id)->update($payload);
+    }
+
+    public function deleteRoom(int $id): void
+    {
+        DB::delete('DELETE FROM phongchieu WHERE id = ?', [$id]);
+    }
+
+    public function countSlotsUsingRoom(int $roomId): int
+    {
+        return (int) DB::table('khung_gio_chieu')->where('id_phong', $roomId)->count();
+    }
+
+    // --- Lịch chiếu (ngày + phim) ---
+
+    /** @return list<object> */
+    public function allSchedules(): array
+    {
+        return DB::select('
+            SELECT l.*, phim.tieu_de
+            FROM lichchieu l
+            INNER JOIN phim ON phim.id = l.id_phim
+            ORDER BY l.ngay_chieu DESC, l.id DESC
+        ');
+    }
+
+    public function schedule(int $id): ?object
+    {
+        return DB::selectOne('SELECT * FROM lichchieu WHERE id = ?', [$id]);
+    }
+
+    public function insertSchedule(int $movieId, string $ngayChieu): void
+    {
+        DB::table('lichchieu')->insert([
+            'id_phim' => $movieId,
+            'ngay_chieu' => $ngayChieu,
+        ]);
+    }
+
+    public function updateSchedule(int $id, int $movieId, string $ngayChieu): void
+    {
+        DB::table('lichchieu')->where('id', $id)->update([
+            'id_phim' => $movieId,
+            'ngay_chieu' => $ngayChieu,
+        ]);
+    }
+
+    public function deleteSchedule(int $id): void
+    {
+        DB::delete('DELETE FROM lichchieu WHERE id = ?', [$id]);
+    }
+
+    public function countSlotsInSchedule(int $scheduleId): int
+    {
+        return (int) DB::table('khung_gio_chieu')->where('id_lich_chieu', $scheduleId)->count();
+    }
+
+    // --- Khung giờ chiếu ---
+
+    /** @return list<object> */
+    public function allTimeSlots(): array
+    {
+        return DB::select('
+            SELECT g.*, l.ngay_chieu, phim.tieu_de, p.name AS ten_phong
+            FROM khung_gio_chieu g
+            INNER JOIN lichchieu l ON l.id = g.id_lich_chieu
+            INNER JOIN phim ON phim.id = l.id_phim
+            INNER JOIN phongchieu p ON p.id = g.id_phong
+            ORDER BY l.ngay_chieu ASC, g.thoi_gian_chieu ASC, g.id ASC
+        ');
+    }
+
+    public function timeSlot(int $id): ?object
+    {
+        return DB::selectOne('SELECT * FROM khung_gio_chieu WHERE id = ?', [$id]);
+    }
+
+    public function insertTimeSlot(int $scheduleId, string $thoiGian, int $roomId): void
+    {
+        DB::table('khung_gio_chieu')->insert([
+            'id_lich_chieu' => $scheduleId,
+            'thoi_gian_chieu' => $thoiGian,
+            'id_phong' => $roomId,
+        ]);
+    }
+
+    public function updateTimeSlot(int $id, int $scheduleId, string $thoiGian, int $roomId): void
+    {
+        DB::table('khung_gio_chieu')->where('id', $id)->update([
+            'id_lich_chieu' => $scheduleId,
+            'thoi_gian_chieu' => $thoiGian,
+            'id_phong' => $roomId,
+        ]);
+    }
+
+    public function deleteTimeSlot(int $id): void
+    {
+        DB::delete('DELETE FROM khung_gio_chieu WHERE id = ?', [$id]);
+    }
+
+    public function countTicketsForTimeSlot(int $slotId): int
+    {
+        return (int) DB::table('ve')->where('id_thoi_gian_chieu', $slotId)->count();
+    }
+
+    // --- Tài khoản quản trị (vai_tro 1, 2) ---
+
+    /** @return list<object> */
+    public function adminStaffList(): array
+    {
+        return DB::select('
+            SELECT id, name, user, email, phone, dia_chi, vai_tro, img
+            FROM taikhoan
+            WHERE vai_tro IN (1, 2)
+            ORDER BY vai_tro ASC, id ASC
+        ');
+    }
+
+    public function adminStaffRow(int $id): ?object
+    {
+        return DB::selectOne('SELECT * FROM taikhoan WHERE id = ? AND vai_tro IN (1, 2)', [$id]);
+    }
+
+    public function taikhoanUserTaken(string $user, ?int $exceptId = null): bool
+    {
+        $q = DB::table('taikhoan')->where('user', $user);
+        if ($exceptId !== null) {
+            $q->where('id', '!=', $exceptId);
+        }
+
+        return $q->exists();
+    }
+
+    public function insertAdminStaff(
+        string $name,
+        string $user,
+        string $pass,
+        string $email,
+        string $phone,
+        string $diaChi,
+        int $vaiTro
+    ): void {
+        DB::table('taikhoan')->insert([
+            'name' => $name,
+            'user' => $user,
+            'pass' => $pass,
+            'email' => $email,
+            'phone' => $phone,
+            'dia_chi' => $diaChi,
+            'vai_tro' => $vaiTro,
+            'img' => '',
+        ]);
+    }
+
+    public function updateAdminStaff(
+        int $id,
+        string $name,
+        string $user,
+        string $email,
+        string $phone,
+        string $diaChi,
+        int $vaiTro,
+        ?string $pass = null
+    ): void {
+        $payload = [
+            'name' => $name,
+            'user' => $user,
+            'email' => $email,
+            'phone' => $phone,
+            'dia_chi' => $diaChi,
+            'vai_tro' => $vaiTro,
+        ];
+        if ($pass !== null && $pass !== '') {
+            $payload['pass'] = $pass;
+        }
+        DB::table('taikhoan')->where('id', $id)->update($payload);
+    }
+
+    public function deleteAdminStaff(int $id): void
+    {
+        DB::delete('DELETE FROM taikhoan WHERE id = ? AND vai_tro IN (1, 2)', [$id]);
+    }
 }

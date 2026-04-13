@@ -120,6 +120,8 @@ class BookingController extends Controller
         $price = (int) $flow['price'];
         $ghe = implode(',', $flow['seats']);
         $idHd = $this->data->createInvoice($ngayTt, $price);
+        $payMinutes = (int) config('cinepass.booking_payment_timeout_minutes', 4);
+        $deadline = now()->addMinutes($payMinutes)->format('Y-m-d H:i:s');
         $veId = $this->data->createTicket(
             $price,
             $ngayTt,
@@ -130,13 +132,15 @@ class BookingController extends Controller
             (int) $flow['schedule_id'],
             (int) $flow['movie_id'],
             null,
-            0
+            0,
+            $deadline
         );
 
         $request->session()->forget('booking_flow');
         $request->session()->put('booking_payment', [
             've_id' => $veId,
             'invoice_id' => $idHd,
+            'expires_at' => $deadline,
         ]);
 
         return redirect()->route('booking.pay');
@@ -154,6 +158,12 @@ class BookingController extends Controller
         }
 
         $veId = (int) $pay['ve_id'];
+        if ($this->data->cancelPendingTicketIfExpired($veId, $userId)) {
+            $request->session()->forget('booking_payment');
+
+            return redirect()->route('home')->withErrors(['booking' => 'Đơn đã hủy do quá thời gian thanh toán. Ghế đã được nhả lại.']);
+        }
+
         $ticket = $this->data->ticketDetail($veId);
         if ($ticket === null || (int) ($ticket->id_tk ?? 0) !== $userId || (int) ($ticket->trang_thai ?? -1) !== 0) {
             $request->session()->forget('booking_payment');
@@ -166,11 +176,16 @@ class BookingController extends Controller
         $qrData = 'CinePass|HD:'.$invoiceId.'|VE:'.$veId.'|'.((int) ($ticket->price ?? 0)).'VND';
         $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='.rawurlencode($qrData);
 
+        $deadline = $this->data->paymentDeadlineForTicket($ticket);
+
         return view('site.booking.pay', [
             'ticket' => $ticket,
             'invoiceId' => $invoiceId,
             'bank' => is_array($bank) ? $bank : [],
             'qrUrl' => $qrUrl,
+            'paymentExpiresAt' => $deadline->toIso8601String(),
+            'paymentWarnSeconds' => (int) config('cinepass.booking_payment_warn_seconds', 120),
+            'paymentTimeoutMinutes' => (int) config('cinepass.booking_payment_timeout_minutes', 4),
         ]);
     }
 
@@ -187,6 +202,12 @@ class BookingController extends Controller
 
         $veId = (int) $pay['ve_id'];
         $invoiceId = (int) ($pay['invoice_id'] ?? 0);
+
+        if ($this->data->cancelPendingTicketIfExpired($veId, $userId)) {
+            $request->session()->forget('booking_payment');
+
+            return redirect()->route('home')->withErrors(['booking' => 'Đơn đã hủy do quá thời gian thanh toán.']);
+        }
 
         if (! $this->data->markTicketPaidAfterTransfer($veId, $userId)) {
             $existing = $this->data->ticketDetail($veId);

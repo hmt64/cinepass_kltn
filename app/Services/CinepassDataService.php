@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -37,7 +38,7 @@ class CinepassDataService
 
     public function hotMovies(): array
     {
-        return DB::select("
+        return DB::select('
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi, COUNT(v.id) AS tong_so_ve
             FROM phim p
@@ -48,29 +49,29 @@ class CinepassDataService
                      loaiphim.name, p.quoc_gia, p.gia_han_tuoi
             ORDER BY tong_so_ve DESC
             LIMIT 6
-        ");
+        ');
     }
 
     public function comingSoonMovies(): array
     {
-        return DB::select("
+        return DB::select('
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi
             FROM phim p
             INNER JOIN loaiphim ON loaiphim.id = p.id_loai
             WHERE p.date_phat_hanh > CURDATE()
-        ");
+        ');
     }
 
     public function nowShowingMovies(): array
     {
-        return DB::select("
+        return DB::select('
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi
             FROM phim p
             INNER JOIN loaiphim ON loaiphim.id = p.id_loai
             WHERE p.date_phat_hanh < CURDATE()
-        ");
+        ');
     }
 
     public function countAllMovies(): int
@@ -82,7 +83,7 @@ class CinepassDataService
     {
         $offset = max(0, ($page - 1) * $perPage);
 
-        return DB::select("
+        return DB::select('
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi, p.link_trailer
             FROM phim p
@@ -90,18 +91,18 @@ class CinepassDataService
             WHERE 1
             ORDER BY p.id ASC
             LIMIT ? OFFSET ?
-        ", [$perPage, $offset]);
+        ', [$perPage, $offset]);
     }
 
     public function searchMovies(string $keyword, int $genreId = 0): array
     {
-        $sql = "
+        $sql = '
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi, p.link_trailer
             FROM phim p
             INNER JOIN loaiphim ON loaiphim.id = p.id_loai
             WHERE 1 = 1
-        ";
+        ';
         $bindings = [];
         if ($keyword !== '') {
             $sql .= ' AND p.tieu_de LIKE ?';
@@ -125,47 +126,47 @@ class CinepassDataService
 
     public function movie(int $id): ?object
     {
-        return DB::selectOne("
+        return DB::selectOne('
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi, p.link_trailer
             FROM phim p
             INNER JOIN loaiphim ON loaiphim.id = p.id_loai
             WHERE p.id = ?
-        ", [$id]);
+        ', [$id]);
     }
 
     public function schedulesForMovie(int $movieId): array
     {
-        return DB::select("
+        return DB::select('
             SELECT l.id, l.ngay_chieu, phim.tieu_de
             FROM lichchieu l
             LEFT JOIN phim ON phim.id = l.id_phim
             WHERE l.id_phim = ?
             ORDER BY l.ngay_chieu ASC
-        ", [$movieId]);
+        ', [$movieId]);
     }
 
     public function timeSlotsForSchedule(int $scheduleId): array
     {
-        return DB::select("
+        return DB::select('
             SELECT g.id, g.id_lich_chieu, g.thoi_gian_chieu, lichchieu.ngay_chieu, g.id_phong
             FROM khung_gio_chieu g
             INNER JOIN lichchieu ON lichchieu.id = g.id_lich_chieu
             INNER JOIN phongchieu ON phongchieu.id = g.id_phong
             WHERE lichchieu.id = ?
-        ", [$scheduleId]);
+        ', [$scheduleId]);
     }
 
     public function bookingSummary(int $movieId, int $scheduleId, int $slotId): ?object
     {
-        return DB::selectOne("
+        return DB::selectOne('
             SELECT phim.id AS id_phim, phim.tieu_de, lichchieu.ngay_chieu, khung_gio_chieu.thoi_gian_chieu,
                    lichchieu.id AS id_lichchieu, khung_gio_chieu.id AS id_gio
             FROM phim
             INNER JOIN lichchieu ON phim.id = lichchieu.id_phim
             INNER JOIN khung_gio_chieu ON lichchieu.id = khung_gio_chieu.id_lich_chieu
             WHERE phim.id = ? AND lichchieu.id = ? AND khung_gio_chieu.id = ?
-        ", [$movieId, $scheduleId, $slotId]);
+        ', [$movieId, $scheduleId, $slotId]);
     }
 
     /**
@@ -176,7 +177,7 @@ class CinepassDataService
      */
     public function seatHoldStatusByCode(int $slotId, int $scheduleId, int $movieId): array
     {
-        $rows = DB::select("
+        $rows = DB::select('
             SELECT ve.ghe, ve.trang_thai FROM ve
             JOIN khung_gio_chieu ON ve.id_thoi_gian_chieu = khung_gio_chieu.id
             JOIN lichchieu ON lichchieu.id = khung_gio_chieu.id_lich_chieu
@@ -184,7 +185,7 @@ class CinepassDataService
               AND ve.id_thoi_gian_chieu = ?
               AND lichchieu.id = ?
               AND lichchieu.id_phim = ?
-        ", [$slotId, $scheduleId, $movieId]);
+        ', [$slotId, $scheduleId, $movieId]);
 
         $map = [];
         foreach ($rows as $row) {
@@ -258,7 +259,7 @@ class CinepassDataService
 
     public function ticketsForCustomer(int $userId): array
     {
-        return DB::select("
+        return DB::select('
             SELECT v.id, phim.tieu_de, lichchieu.ngay_chieu, khung_gio_chieu.thoi_gian_chieu, taikhoan.name,
                    v.ghe, v.price, v.ngay_dat, v.combo, v.trang_thai, phongchieu.name AS tenphong
             FROM ve v
@@ -269,14 +270,17 @@ class CinepassDataService
             LEFT JOIN phongchieu ON phongchieu.id = khung_gio_chieu.id_phong
             WHERE v.trang_thai IN (1, 2, 3, 4) AND v.id_tk = ?
             ORDER BY v.id DESC
-        ", [$userId]);
+        ', [$userId]);
     }
 
     public function ticketDetail(int $ticketId): ?object
     {
+        $deadlineCol = Schema::hasColumn('ve', 'cho_thanh_toan_den') ? ', v.cho_thanh_toan_den' : '';
+
         return DB::selectOne("
             SELECT v.id, v.id_tk, phim.tieu_de, lichchieu.ngay_chieu, v.price, v.ngay_dat, v.ghe, v.combo, taikhoan.name,
                    khung_gio_chieu.thoi_gian_chieu, v.id_hd, v.trang_thai, phongchieu.name AS tenphong
+                   {$deadlineCol}
             FROM ve v
             LEFT JOIN taikhoan ON taikhoan.id = v.id_tk
             LEFT JOIN khung_gio_chieu ON khung_gio_chieu.id = v.id_thoi_gian_chieu
@@ -285,6 +289,45 @@ class CinepassDataService
             LEFT JOIN phongchieu ON phongchieu.id = khung_gio_chieu.id_phong
             WHERE v.id = ?
         ", [$ticketId]);
+    }
+
+    public function paymentDeadlineForTicket(object $ticket): Carbon
+    {
+        $minutes = (int) config('cinepass.booking_payment_timeout_minutes', 4);
+        if (Schema::hasColumn('ve', 'cho_thanh_toan_den') && ! empty($ticket->cho_thanh_toan_den ?? null)) {
+            return Carbon::parse($ticket->cho_thanh_toan_den);
+        }
+
+        return Carbon::parse($ticket->ngay_dat)->addMinutes($minutes);
+    }
+
+    /** Hủy vé chờ (0) nếu đã quá hạn thanh toán; xóa hóa đơn tương ứng. Trả true nếu đã hủy. */
+    public function cancelPendingTicketIfExpired(int $veId, int $userId): bool
+    {
+        $extra = Schema::hasColumn('ve', 'cho_thanh_toan_den') ? ', cho_thanh_toan_den' : '';
+        $row = DB::selectOne("SELECT id, id_tk, trang_thai, id_hd, ngay_dat{$extra} FROM ve WHERE id = ?", [$veId]);
+        if ($row === null || (int) $row->id_tk !== $userId || (int) $row->trang_thai !== 0) {
+            return false;
+        }
+
+        $minutes = (int) config('cinepass.booking_payment_timeout_minutes', 4);
+        if (Schema::hasColumn('ve', 'cho_thanh_toan_den') && ! empty($row->cho_thanh_toan_den ?? null)) {
+            $deadline = Carbon::parse($row->cho_thanh_toan_den);
+        } else {
+            $deadline = Carbon::parse($row->ngay_dat)->addMinutes($minutes);
+        }
+
+        if (now()->lte($deadline)) {
+            return false;
+        }
+
+        DB::update('UPDATE ve SET trang_thai = 3 WHERE id = ?', [$veId]);
+        $idHd = (int) ($row->id_hd ?? 0);
+        if ($idHd > 0) {
+            DB::delete('DELETE FROM hoa_don WHERE id = ?', [$idHd]);
+        }
+
+        return true;
     }
 
     public function cancelTicket(int $ticketId): void
@@ -327,9 +370,10 @@ class CinepassDataService
         int $scheduleId,
         int $movieId,
         ?string $combo,
-        int $trangThai = 0
+        int $trangThai = 0,
+        ?string $choThanhToanDen = null
     ): int {
-        return (int) DB::table('ve')->insertGetId([
+        $payload = [
             'price' => $price,
             'ngay_dat' => $bookedAt,
             'ghe' => $seats,
@@ -340,7 +384,12 @@ class CinepassDataService
             'id_phim' => $movieId,
             'combo' => $combo ?? '',
             'trang_thai' => $trangThai,
-        ]);
+        ];
+        if (Schema::hasColumn('ve', 'cho_thanh_toan_den') && $choThanhToanDen !== null && $choThanhToanDen !== '') {
+            $payload['cho_thanh_toan_den'] = $choThanhToanDen;
+        }
+
+        return (int) DB::table('ve')->insertGetId($payload);
     }
 
     /** Xác nhận thanh toán: chỉ vé chờ (0) của đúng khách. */
@@ -352,7 +401,11 @@ class CinepassDataService
         }
 
         $now = now()->format('Y-m-d H:i:s');
-        DB::update('UPDATE ve SET trang_thai = 1, ngay_dat = ? WHERE id = ?', [$now, $veId]);
+        if (Schema::hasColumn('ve', 'cho_thanh_toan_den')) {
+            DB::update('UPDATE ve SET trang_thai = 1, ngay_dat = ?, cho_thanh_toan_den = NULL WHERE id = ?', [$now, $veId]);
+        } else {
+            DB::update('UPDATE ve SET trang_thai = 1, ngay_dat = ? WHERE id = ?', [$now, $veId]);
+        }
         $idHd = (int) ($row->id_hd ?? 0);
         if ($idHd > 0) {
             DB::update('UPDATE hoa_don SET ngay_tt = ? WHERE id = ?', [$now, $idHd]);

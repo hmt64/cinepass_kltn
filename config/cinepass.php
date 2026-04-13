@@ -1,6 +1,11 @@
 <?php
 
 return [
+    /** Thời gian chờ thanh toán sau khi tạo vé chờ (phút) */
+    'booking_payment_timeout_minutes' => (int) env('BOOKING_PAY_TIMEOUT_MIN', 4),
+    /** Hiển thị cảnh báo khi còn ít nhất số giây này */
+    'booking_payment_warn_seconds' => (int) env('BOOKING_PAY_WARN_SEC', 120),
+
     /** Thông tin chuyển khoản giả (trang thanh toán QR demo) */
     /** Số ngày kể từ ngày đăng: bài vẫn hiện nhãn "Mới" trên danh sách tin */
     'news_new_within_days' => (int) env('NEWS_NEW_DAYS', 3),

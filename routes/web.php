@@ -6,6 +6,11 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminGenreController;
 use App\Http\Controllers\Admin\AdminMovieController;
 use App\Http\Controllers\Admin\AdminNewsController;
+use App\Http\Controllers\Admin\AdminRapController;
+use App\Http\Controllers\Admin\AdminRoomController;
+use App\Http\Controllers\Admin\AdminScheduleController;
+use App\Http\Controllers\Admin\AdminStaffController;
+use App\Http\Controllers\Admin\AdminTimeSlotController;
 use App\Http\Controllers\Site\AccountController;
 use App\Http\Controllers\Site\BookingController;
 use App\Http\Controllers\Site\HomeController;
@@ -70,5 +75,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('movies', AdminMovieController::class)->except(['show']);
         Route::resource('news', AdminNewsController::class)->except(['show']);
         Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+
+        Route::resource('raps', AdminRapController::class)->except(['show']);
+        Route::resource('rooms', AdminRoomController::class)->except(['show']);
+        Route::resource('schedules', AdminScheduleController::class)->except(['show']);
+        Route::resource('time-slots', AdminTimeSlotController::class)->except(['show']);
+
+        Route::middleware('super_admin')->group(function () {
+            Route::resource('staff', AdminStaffController::class)->except(['show']);
+        });
     });
 });

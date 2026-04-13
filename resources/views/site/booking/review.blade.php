@@ -15,7 +15,7 @@
                 @csrf
                 <button type="submit" class="cp-btn cp-btn--primary cp-btn--block">Tiếp tục thanh toán (QR chuyển khoản demo)</button>
             </form>
-            <p style="margin-top:1rem;font-size:0.8rem;color:#94a3b8;">Vé ở trạng thái chờ thanh toán cho đến khi bạn xác nhận đã chuyển khoản trên bước tiếp theo.</p>
+            <p style="margin-top:1rem;font-size:0.8rem;color:#94a3b8;">Vé ở trạng thái chờ thanh toán. Ở bước tiếp theo bạn có thời gian giới hạn (mặc định 4 phút); khi còn 2 phút hệ thống sẽ hiển thị cảnh báo — quá hạn đơn sẽ bị hủy.</p>
         </div>
     </div>
 @endsection
