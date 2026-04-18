@@ -16,6 +16,53 @@ return [
         'account_holder' => 'CONG TY CINEPASS DEMO',
     ],
 
+    /** Bắp nước / combo — khách chọn sau khi chọn ghế. Số lượng tối đa / món: max_per_item. */
+    'combos_max_per_item' => 10,
+    'combos' => [
+        [
+            'key' => 'combo_doi',
+            'name' => 'Combo Đôi',
+            'desc' => '1 bắp lớn + 2 Coca lớn',
+            'price' => 129000,
+        ],
+        [
+            'key' => 'combo_solo',
+            'name' => 'Combo Solo',
+            'desc' => '1 bắp vừa + 1 Coca vừa',
+            'price' => 89000,
+        ],
+        [
+            'key' => 'bap_lon',
+            'name' => 'Bắp rang bơ — lớn',
+            'desc' => 'Bắp cỡ lớn',
+            'price' => 65000,
+        ],
+        [
+            'key' => 'bap_vua',
+            'name' => 'Bắp rang bơ — vừa',
+            'desc' => 'Bắp cỡ vừa',
+            'price' => 50000,
+        ],
+        [
+            'key' => 'coca_lon',
+            'name' => 'Coca-Cola — lớn',
+            'desc' => 'Ly 32oz',
+            'price' => 39000,
+        ],
+        [
+            'key' => 'coca_vua',
+            'name' => 'Coca-Cola — vừa',
+            'desc' => 'Ly 22oz',
+            'price' => 29000,
+        ],
+        [
+            'key' => 'nuoc_suoi',
+            'name' => 'Nước suối',
+            'desc' => 'Chai 500ml',
+            'price' => 15000,
+        ],
+    ],
+
     'seat_rows' => [
         'A' => [[10, 10], [9, 10], [8, 10], [7, 10], [6, 10], [5, 10], [4, 10], [3, 10], [2, 10], [1, 10]],
         'B' => [[10, 10], [9, 10], [8, 10], [7, 10], [6, 10], [5, 10], [4, 10], [3, 10], [2, 10], [1, 10]],

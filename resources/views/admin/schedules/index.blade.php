@@ -17,10 +17,16 @@
             </thead>
             <tbody>
                 @foreach($schedules as $l)
-                    <tr>
+                    @php($isPast = substr((string) $l->ngay_chieu, 0, 10) < $today)
+                    <tr @class(['cp-row-past' => $isPast])>
                         <td>{{ $l->id }}</td>
                         <td>{{ $l->tieu_de }}</td>
-                        <td>{{ $l->ngay_chieu }}</td>
+                        <td>
+                            {{ $l->ngay_chieu }}
+                            @if($isPast)
+                                <span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:#7f1d1d;color:#fecaca;font-size:11px;">Đã qua — ẩn khỏi site</span>
+                            @endif
+                        </td>
                         <td class="row-actions">
                             <a class="btn btn-outline" href="{{ route('admin.schedules.edit', $l->id) }}">Sửa</a>
                             <form action="{{ route('admin.schedules.destroy', $l->id) }}" method="post" style="display:inline;" onsubmit="return confirm('Xóa lịch này?');">

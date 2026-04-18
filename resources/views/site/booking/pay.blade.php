@@ -61,6 +61,9 @@
                         <p><strong>Phim:</strong> {{ $ticket->tieu_de }}</p>
                         <p><strong>Suất:</strong> {{ $ticket->ngay_chieu }} — {{ $ticket->thoi_gian_chieu }}</p>
                         <p><strong>Ghế:</strong> {{ $ticket->ghe }}</p>
+                        @if(! empty($ticket->combo))
+                            <p><strong>Bắp nước:</strong> {{ $ticket->combo }}</p>
+                        @endif
                     </div>
                 </div>
 

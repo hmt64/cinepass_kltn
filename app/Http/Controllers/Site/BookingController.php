@@ -90,10 +90,14 @@ class BookingController extends Controller
                 'ngay_chieu' => $summary->ngay_chieu,
                 'thoi_gian_chieu' => $summary->thoi_gian_chieu,
                 'seats' => array_values(array_unique($normalized)),
+                'seat_price' => $total,
+                'combo_items' => [],
+                'combo_price' => 0,
+                'combo_text' => '',
                 'price' => $total,
             ]);
 
-            return redirect()->route('booking.review');
+            return redirect()->route('booking.combos');
         }
 
         return view('site.booking.seats', [
@@ -101,6 +105,63 @@ class BookingController extends Controller
             'summary' => $summary,
             'seatStatuses' => $seatStatuses,
             'seatRows' => config('cinepass.seat_rows', []),
+        ]);
+    }
+
+    public function combos(Request $request): View|RedirectResponse
+    {
+        $flow = $request->session()->get('booking_flow');
+        if (! is_array($flow) || empty($flow['seats'])) {
+            return redirect()->route('home')->withErrors(['booking' => 'Phiên đặt vé đã hết hạn.']);
+        }
+
+        $combos = config('cinepass.combos', []);
+        $maxPer = (int) config('cinepass.combos_max_per_item', 10);
+
+        if ($request->isMethod('post')) {
+            $qty = $request->input('qty', []);
+            $qty = is_array($qty) ? $qty : [];
+
+            $chosen = [];
+            $comboTotal = 0;
+            $textParts = [];
+
+            foreach ($combos as $item) {
+                $key = (string) ($item['key'] ?? '');
+                if ($key === '') {
+                    continue;
+                }
+                $n = (int) ($qty[$key] ?? 0);
+                if ($n < 0) {
+                    $n = 0;
+                }
+                if ($n > $maxPer) {
+                    $n = $maxPer;
+                }
+                if ($n === 0) {
+                    continue;
+                }
+                $price = (int) ($item['price'] ?? 0);
+                $chosen[$key] = ['name' => $item['name'], 'qty' => $n, 'price' => $price];
+                $comboTotal += $price * $n;
+                $textParts[] = $item['name'].' x'.$n;
+            }
+
+            $seatPrice = (int) ($flow['seat_price'] ?? $flow['price'] ?? 0);
+            $flow['combo_items'] = $chosen;
+            $flow['combo_price'] = $comboTotal;
+            $flow['combo_text'] = implode(', ', $textParts);
+            $flow['price'] = $seatPrice + $comboTotal;
+
+            $request->session()->put('booking_flow', $flow);
+
+            return redirect()->route('booking.review');
+        }
+
+        return view('site.booking.combos', [
+            'flow' => $flow,
+            'combos' => $combos,
+            'maxPer' => $maxPer,
         ]);
     }
 
@@ -128,6 +189,7 @@ class BookingController extends Controller
         $ngayTt = now()->format('Y-m-d H:i:s');
         $price = (int) $flow['price'];
         $ghe = implode(',', $flow['seats']);
+        $comboText = trim((string) ($flow['combo_text'] ?? ''));
         $idHd = $this->data->createInvoice($ngayTt, $price);
         $payMinutes = (int) config('cinepass.booking_payment_timeout_minutes', 4);
         $deadline = now()->addMinutes($payMinutes)->format('Y-m-d H:i:s');
@@ -140,7 +202,7 @@ class BookingController extends Controller
             $idHd,
             (int) $flow['schedule_id'],
             (int) $flow['movie_id'],
-            null,
+            $comboText !== '' ? $comboText : null,
             0,
             $deadline
         );

@@ -18,6 +18,9 @@
                 <p style="margin:0 0 6px;font-size:15px;"><strong style="color:#f8fafc;">Giờ:</strong> {{ $ticket->thoi_gian_chieu ?? '' }}</p>
                 <p style="margin:0 0 6px;font-size:15px;"><strong style="color:#f8fafc;">Phòng:</strong> {{ $ticket->tenphong ?? '—' }}</p>
                 <p style="margin:0 0 6px;font-size:15px;"><strong style="color:#f8fafc;">Ghế:</strong> {{ $ticket->ghe ?? '' }}</p>
+                @if(! empty($ticket->combo ?? null))
+                    <p style="margin:0 0 6px;font-size:15px;"><strong style="color:#f8fafc;">Bắp nước:</strong> {{ $ticket->combo }}</p>
+                @endif
                 <p style="margin:16px 0 0;font-size:15px;"><strong style="color:#f8fafc;">Số tiền:</strong> {{ isset($ticket->price) ? number_format((int) $ticket->price) : '0' }} VND</p>
                 <p style="margin:24px 0 0;font-size:13px;color:#64748b;line-height:1.5;">Vui lòng đến rạp trước giờ chiếu và xuất trình mã vé / email này tại quầy nếu cần.</p>
             </td>

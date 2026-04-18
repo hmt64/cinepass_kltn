@@ -18,6 +18,7 @@ class AdminScheduleController extends Controller
     {
         return view('admin.schedules.index', [
             'schedules' => $this->admin->allSchedules(),
+            'today' => now()->format('Y-m-d'),
         ]);
     }
 
@@ -25,6 +26,7 @@ class AdminScheduleController extends Controller
     {
         return view('admin.schedules.create', [
             'movies' => $this->admin->adminMovieList(null, null),
+            'minDate' => now()->format('Y-m-d'),
         ]);
     }
 
@@ -32,7 +34,9 @@ class AdminScheduleController extends Controller
     {
         $data = $request->validate([
             'id_phim' => ['required', 'integer', 'exists:phim,id'],
-            'ngay_chieu' => ['required', 'date'],
+            'ngay_chieu' => ['required', 'date', 'after_or_equal:today'],
+        ], [
+            'ngay_chieu.after_or_equal' => 'Ngày chiếu phải là hôm nay hoặc tương lai.',
         ]);
 
         $this->admin->insertSchedule((int) $data['id_phim'], $data['ngay_chieu']);
@@ -48,6 +52,7 @@ class AdminScheduleController extends Controller
         return view('admin.schedules.edit', [
             'schedule' => $row,
             'movies' => $this->admin->adminMovieList(null, null),
+            'minDate' => now()->format('Y-m-d'),
         ]);
     }
 
@@ -57,7 +62,9 @@ class AdminScheduleController extends Controller
 
         $data = $request->validate([
             'id_phim' => ['required', 'integer', 'exists:phim,id'],
-            'ngay_chieu' => ['required', 'date'],
+            'ngay_chieu' => ['required', 'date', 'after_or_equal:today'],
+        ], [
+            'ngay_chieu.after_or_equal' => 'Ngày chiếu phải là hôm nay hoặc tương lai.',
         ]);
 
         $this->admin->updateSchedule($schedule, (int) $data['id_phim'], $data['ngay_chieu']);

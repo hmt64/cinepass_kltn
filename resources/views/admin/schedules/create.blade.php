@@ -17,7 +17,8 @@
             </select>
 
             <label for="ngay_chieu">Ngày chiếu</label>
-            <input type="date" id="ngay_chieu" name="ngay_chieu" value="{{ old('ngay_chieu') }}" required>
+            <input type="date" id="ngay_chieu" name="ngay_chieu" value="{{ old('ngay_chieu', $minDate) }}" min="{{ $minDate }}" required>
+            <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Chỉ nhận ngày hôm nay trở đi. Lịch ngày quá khứ sẽ không hiển thị cho khách đặt vé.</p>
 
             <p style="margin-top:20px;">
                 <button type="submit" class="btn btn-primary">Lưu</button>
