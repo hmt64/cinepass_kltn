@@ -22,6 +22,17 @@
                     <p style="margin:0 0 6px;font-size:15px;"><strong style="color:#f8fafc;">Bắp nước:</strong> {{ $ticket->combo }}</p>
                 @endif
                 <p style="margin:16px 0 0;font-size:15px;"><strong style="color:#f8fafc;">Số tiền:</strong> {{ isset($ticket->price) ? number_format((int) $ticket->price) : '0' }} VND</p>
+                @if(isset($ticket->id))
+                    @php
+                        $qrSrc = \App\Support\TicketQr::qrImageUrl((int) $ticket->id, 200);
+                        $verifyHref = \App\Support\TicketQr::verifyUrl((int) $ticket->id);
+                    @endphp
+                    <div style="margin:20px 0 0;text-align:center;">
+                        <img src="{{ $qrSrc }}" width="200" height="200" alt="QR vé" style="background:#fff;padding:8px;border-radius:8px;">
+                        <p style="margin:10px 0 0;font-size:13px;color:#cbd5e1;">Quét QR này tại rạp để hiển thị thông tin vé</p>
+                        <p style="margin:4px 0 0;font-size:11px;"><a href="{{ $verifyHref }}" style="color:#fbbf24;word-break:break-all;">{{ $verifyHref }}</a></p>
+                    </div>
+                @endif
                 <p style="margin:24px 0 0;font-size:13px;color:#64748b;line-height:1.5;">Vui lòng đến rạp trước giờ chiếu và xuất trình mã vé / email này tại quầy nếu cần.</p>
             </td>
         </tr>

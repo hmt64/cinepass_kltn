@@ -504,4 +504,94 @@ class AdminDataService
     {
         DB::delete('DELETE FROM taikhoan WHERE id = ? AND vai_tro IN (1, 2)', [$id]);
     }
+
+    // --- Giá ghế theo loại ---
+
+    /** @return list<object> */
+    public function seatTiers(): array
+    {
+        if (! Schema::hasTable('loai_ghe')) {
+            return [];
+        }
+
+        return DB::select('SELECT id, ten, gia, ma_tier FROM loai_ghe ORDER BY ma_tier ASC');
+    }
+
+    public function seatTier(int $id): ?object
+    {
+        if (! Schema::hasTable('loai_ghe')) {
+            return null;
+        }
+
+        return DB::selectOne('SELECT id, ten, gia, ma_tier FROM loai_ghe WHERE id = ?', [$id]);
+    }
+
+    public function updateSeatTier(int $id, string $ten, int $gia): void
+    {
+        DB::table('loai_ghe')->where('id', $id)->update([
+            'ten' => $ten,
+            'gia' => max(0, $gia),
+        ]);
+    }
+
+    // --- Combo ---
+
+    /** @return list<object> */
+    public function combos(): array
+    {
+        if (! Schema::hasTable('combo')) {
+            return [];
+        }
+
+        return DB::select('SELECT id, slug, ten, mo_ta, gia, thu_tu, created_at, updated_at FROM combo ORDER BY thu_tu ASC, id ASC');
+    }
+
+    public function combo(int $id): ?object
+    {
+        if (! Schema::hasTable('combo')) {
+            return null;
+        }
+
+        return DB::selectOne('SELECT * FROM combo WHERE id = ?', [$id]);
+    }
+
+    public function comboSlugTaken(string $slug, ?int $exceptId = null): bool
+    {
+        $q = DB::table('combo')->where('slug', $slug);
+        if ($exceptId !== null) {
+            $q->where('id', '!=', $exceptId);
+        }
+
+        return $q->exists();
+    }
+
+    public function insertCombo(string $slug, string $ten, ?string $moTa, int $gia, int $thuTu): void
+    {
+        DB::table('combo')->insert([
+            'slug' => $slug,
+            'ten' => $ten,
+            'mo_ta' => ($moTa !== null && $moTa !== '') ? $moTa : null,
+            'gia' => max(0, $gia),
+            'thu_tu' => max(0, $thuTu),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function updateCombo(int $id, string $slug, string $ten, ?string $moTa, int $gia, int $thuTu): void
+    {
+        DB::table('combo')->where('id', $id)->update([
+            'slug' => $slug,
+            'ten' => $ten,
+            'mo_ta' => ($moTa !== null && $moTa !== '') ? $moTa : null,
+            'gia' => max(0, $gia),
+            'thu_tu' => max(0, $thuTu),
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function deleteCombo(int $id): void
+    {
+        DB::delete('DELETE FROM combo WHERE id = ?', [$id]);
+    }
 }

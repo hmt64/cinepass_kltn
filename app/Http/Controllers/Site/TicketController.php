@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Services\CinepassDataService;
+use App\Support\TicketQr;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -59,5 +60,16 @@ class TicketController extends Controller
         $this->data->cancelTicket($ticket);
 
         return redirect()->route('tickets.show', ['ticket' => $ticket]);
+    }
+
+    /** Trang công khai: khách quét QR để xem thông tin vé (không yêu cầu đăng nhập). */
+    public function verify(int $ticket, string $sig): View
+    {
+        abort_unless(TicketQr::verify($ticket, $sig), 404);
+
+        $row = $this->data->ticketDetail($ticket);
+        abort_if($row === null, 404);
+
+        return view('site.tickets.verify', ['ticket' => $row]);
     }
 }

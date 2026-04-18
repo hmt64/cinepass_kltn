@@ -50,6 +50,8 @@
         <a href="{{ route('admin.rooms.index') }}">Phòng chiếu</a>
         <a href="{{ route('admin.schedules.index') }}">Lịch chiếu</a>
         <a href="{{ route('admin.time-slots.index') }}">Khung giờ chiếu</a>
+        <a href="{{ route('admin.seat-prices.index') }}">Giá vé theo ghế</a>
+        <a href="{{ route('admin.combos.index') }}">Combo bắp nước</a>
         @if((int) (session('admin')['vai_tro'] ?? 0) === 1)
             <a href="{{ route('admin.staff.index') }}">Tài khoản quản trị</a>
         @endif

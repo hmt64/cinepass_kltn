@@ -104,7 +104,7 @@ class BookingController extends Controller
             'movie' => $this->data->movie($movie),
             'summary' => $summary,
             'seatStatuses' => $seatStatuses,
-            'seatRows' => config('cinepass.seat_rows', []),
+            'seatRows' => $this->data->seatRowsWithPrices(),
         ]);
     }
 
@@ -115,7 +115,7 @@ class BookingController extends Controller
             return redirect()->route('home')->withErrors(['booking' => 'Phiên đặt vé đã hết hạn.']);
         }
 
-        $combos = config('cinepass.combos', []);
+        $combos = $this->data->activeCombos();
         $maxPer = (int) config('cinepass.combos_max_per_item', 10);
 
         if ($request->isMethod('post')) {
@@ -127,7 +127,7 @@ class BookingController extends Controller
             $textParts = [];
 
             foreach ($combos as $item) {
-                $key = (string) ($item['key'] ?? '');
+                $key = (string) ($item->slug ?? '');
                 if ($key === '') {
                     continue;
                 }
@@ -141,10 +141,10 @@ class BookingController extends Controller
                 if ($n === 0) {
                     continue;
                 }
-                $price = (int) ($item['price'] ?? 0);
-                $chosen[$key] = ['name' => $item['name'], 'qty' => $n, 'price' => $price];
+                $price = (int) ($item->gia ?? 0);
+                $chosen[$key] = ['name' => $item->ten, 'qty' => $n, 'price' => $price];
                 $comboTotal += $price * $n;
-                $textParts[] = $item['name'].' x'.$n;
+                $textParts[] = $item->ten.' x'.$n;
             }
 
             $seatPrice = (int) ($flow['seat_price'] ?? $flow['price'] ?? 0);
@@ -285,6 +285,7 @@ class BookingController extends Controller
             if ($existing !== null && (int) ($existing->id_tk ?? 0) === $userId && (int) ($existing->trang_thai ?? 0) === 1) {
                 $request->session()->forget('booking_payment');
                 $request->session()->put('booking_invoice_id', $invoiceId);
+                $request->session()->put('booking_ve_id', $veId);
 
                 return redirect()->route('booking.success');
             }
@@ -312,6 +313,7 @@ class BookingController extends Controller
 
         $request->session()->forget('booking_payment');
         $request->session()->put('booking_invoice_id', $invoiceId);
+        $request->session()->put('booking_ve_id', $veId);
 
         return redirect()->route('booking.success');
     }
@@ -319,7 +321,12 @@ class BookingController extends Controller
     public function success(Request $request): View
     {
         $invoiceId = (int) $request->session()->get('booking_invoice_id', 0);
+        $veId = (int) $request->session()->get('booking_ve_id', 0);
+        $ticket = $veId > 0 ? $this->data->ticketDetail($veId) : null;
 
-        return view('site.booking.success', ['invoiceId' => $invoiceId]);
+        return view('site.booking.success', [
+            'invoiceId' => $invoiceId,
+            'ticket' => $ticket,
+        ]);
     }
 }

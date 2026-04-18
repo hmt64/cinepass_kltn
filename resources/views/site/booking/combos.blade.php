@@ -45,13 +45,13 @@
                 <div class="cp-combo-grid">
                     @foreach($combos as $item)
                         @php
-                            $key = $item['key'];
+                            $key = $item->slug;
                             $current = (int) ($flow['combo_items'][$key]['qty'] ?? 0);
                         @endphp
-                        <div class="cp-combo-card" data-price="{{ (int) $item['price'] }}">
-                            <h3>{{ $item['name'] }}</h3>
-                            <p>{{ $item['desc'] ?? '' }}</p>
-                            <span class="cp-combo-price">{{ number_format((int) $item['price']) }} VND</span>
+                        <div class="cp-combo-card" data-price="{{ (int) $item->gia }}">
+                            <h3>{{ $item->ten }}</h3>
+                            <p>{{ $item->mo_ta ?? '' }}</p>
+                            <span class="cp-combo-price">{{ number_format((int) $item->gia) }} VND</span>
                             <div class="cp-combo-qty">
                                 <button type="button" data-step="-1" aria-label="Bớt">−</button>
                                 <input type="number" name="qty[{{ $key }}]" value="{{ $current }}" min="0" max="{{ $maxPer }}" inputmode="numeric">

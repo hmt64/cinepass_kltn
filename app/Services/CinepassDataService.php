@@ -353,11 +353,82 @@ class CinepassDataService
         }
         foreach ($rows[$letter] as $pair) {
             if (count($pair) >= 2 && (int) $pair[0] === $num) {
-                return (int) $pair[1];
+                return $this->resolveTierPrice((int) $pair[1]);
             }
         }
 
         return null;
+    }
+
+    /** Bản đồ ma_tier → gia VND (ưu tiên loai_ghe trong DB, fallback chính giá trị cấu hình). */
+    public function seatTierPriceMap(): array
+    {
+        static $cache = null;
+        if ($cache !== null) {
+            return $cache;
+        }
+        if (Schema::hasTable('loai_ghe')) {
+            $rows = DB::select('SELECT ma_tier, gia FROM loai_ghe');
+            $cache = [];
+            foreach ($rows as $r) {
+                $cache[(int) $r->ma_tier] = (int) $r->gia;
+            }
+
+            return $cache;
+        }
+        $cache = [];
+
+        return $cache;
+    }
+
+    private function resolveTierPrice(int $configValue): int
+    {
+        $map = $this->seatTierPriceMap();
+
+        return $map[$configValue] ?? $configValue;
+    }
+
+    /** Trả về seat_rows với giá thực (đã ánh xạ từ DB). Dùng cho view chọn ghế. */
+    public function seatRowsWithPrices(): array
+    {
+        $rows = config('cinepass.seat_rows', []);
+        $map = $this->seatTierPriceMap();
+        $out = [];
+        foreach ($rows as $letter => $list) {
+            $out[$letter] = array_map(function ($pair) use ($map) {
+                if (is_array($pair) && count($pair) >= 2) {
+                    $price = isset($map[(int) $pair[1]]) ? $map[(int) $pair[1]] : (int) $pair[1];
+
+                    return [$pair[0], $price];
+                }
+
+                return $pair;
+            }, $list);
+        }
+
+        return $out;
+    }
+
+    /** @return list<object> Combos hiển thị ở trang đặt vé; đọc từ DB nếu có, fallback config. */
+    public function activeCombos(): array
+    {
+        if (Schema::hasTable('combo')) {
+            return DB::select('SELECT id, slug, ten, mo_ta, gia, thu_tu FROM combo ORDER BY thu_tu ASC, id ASC');
+        }
+
+        $out = [];
+        foreach ((array) config('cinepass.combos', []) as $i => $c) {
+            $out[] = (object) [
+                'id' => $i + 1,
+                'slug' => $c['key'] ?? ('item_'.$i),
+                'ten' => $c['name'] ?? '',
+                'mo_ta' => $c['desc'] ?? '',
+                'gia' => (int) ($c['price'] ?? 0),
+                'thu_tu' => $i,
+            ];
+        }
+
+        return $out;
     }
 
     public function createTicket(

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminComboController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminGenreController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\AdminNewsController;
 use App\Http\Controllers\Admin\AdminRapController;
 use App\Http\Controllers\Admin\AdminRoomController;
 use App\Http\Controllers\Admin\AdminScheduleController;
+use App\Http\Controllers\Admin\AdminSeatPriceController;
 use App\Http\Controllers\Admin\AdminStaffController;
 use App\Http\Controllers\Admin\AdminTimeSlotController;
 use App\Http\Controllers\Site\AccountController;
@@ -64,6 +66,10 @@ Route::middleware('customer')->group(function () {
     Route::post('/my-tickets/{ticket}/cancel', [TicketController::class, 'cancel'])->name('tickets.cancel')->whereNumber('ticket');
 });
 
+Route::get('/ve/xem/{ticket}/{sig}', [TicketController::class, 'verify'])
+    ->name('tickets.verify')
+    ->whereNumber('ticket');
+
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'loginForm'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
@@ -81,6 +87,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('rooms', AdminRoomController::class)->except(['show']);
         Route::resource('schedules', AdminScheduleController::class)->except(['show']);
         Route::resource('time-slots', AdminTimeSlotController::class)->except(['show']);
+
+        Route::get('/seat-prices', [AdminSeatPriceController::class, 'index'])->name('seat-prices.index');
+        Route::put('/seat-prices/{tier}', [AdminSeatPriceController::class, 'update'])->name('seat-prices.update');
+        Route::resource('combos', AdminComboController::class)->except(['show']);
 
         Route::middleware('super_admin')->group(function () {
             Route::resource('staff', AdminStaffController::class)->except(['show']);
