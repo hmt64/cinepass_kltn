@@ -1,6 +1,12 @@
 <?php
 
 return [
+    /**
+     * Múi giờ dùng khi so sánh suất chiếu (ngày/giờ trong DB là giờ rạp).
+     * Nên trùng với giờ địa phương rạp (VD Việt Nam). Có thể ghi đè bằng env CINEPASS_TIMEZONE.
+     */
+    'cinema_timezone' => env('CINEPASS_TIMEZONE', 'Asia/Ho_Chi_Minh'),
+
     /** Thời gian chờ thanh toán sau khi tạo vé chờ (phút) */
     'booking_payment_timeout_minutes' => (int) env('BOOKING_PAY_TIMEOUT_MIN', 4),
     /** Hiển thị cảnh báo khi còn ít nhất số giây này */
