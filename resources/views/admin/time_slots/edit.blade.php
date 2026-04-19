@@ -12,7 +12,9 @@
             <label for="id_lich_chieu">Lịch chiếu (phim + ngày)</label>
             <select id="id_lich_chieu" name="id_lich_chieu" required>
                 @foreach($schedules as $l)
-                    <option value="{{ $l->id }}" @selected((int)old('id_lich_chieu', $slot->id_lich_chieu) === (int)$l->id)>{{ $l->tieu_de }} — {{ $l->ngay_chieu }}</option>
+                    <option value="{{ $l->id }}" @selected((int)old('id_lich_chieu', $slot->id_lich_chieu) === (int)$l->id)>
+                        {{ $l->tieu_de }} — {{ $l->ngay_chieu }}@if(!empty($l->ten_rap)) — {{ $l->ten_rap }}@endif
+                    </option>
                 @endforeach
             </select>
 

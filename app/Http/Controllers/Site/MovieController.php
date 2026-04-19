@@ -19,13 +19,15 @@ class MovieController extends Controller
         $keyword = (string) $request->input('q', '');
         $genreId = (int) $request->query('genre', 0);
         $perPage = 8;
+        $rap = $this->data->resolveSelectedRap($request);
+        $rapId = $rap !== null ? (int) $rap->id : null;
 
         if ($keyword !== '' || $genreId > 0) {
-            $movies = $this->data->searchMovies($keyword, $genreId);
+            $movies = $this->data->searchMovies($keyword, $genreId, $rapId);
             $lastPage = 1;
         } else {
-            $total = $this->data->countAllMovies();
-            $movies = $this->data->paginatedMovies($page, $perPage);
+            $total = $this->data->countAllMovies($rapId);
+            $movies = $this->data->paginatedMovies($page, $perPage, $rapId);
             $lastPage = max(1, (int) ceil($total / $perPage));
         }
 
@@ -39,11 +41,14 @@ class MovieController extends Controller
         ]);
     }
 
-    public function nowShowing(): View
+    public function nowShowing(Request $request): View
     {
+        $rap = $this->data->resolveSelectedRap($request);
+        $rapId = $rap !== null ? (int) $rap->id : null;
+
         return view('site.movies.list', [
             'title' => 'Phim đang chiếu',
-            'movies' => $this->data->nowShowingMovies(),
+            'movies' => $this->data->nowShowingMovies($rapId),
         ]);
     }
 
@@ -58,9 +63,11 @@ class MovieController extends Controller
     public function byGenre(Request $request, int $genre): View
     {
         $keyword = (string) $request->input('q', '');
+        $rap = $this->data->resolveSelectedRap($request);
+        $rapId = $rap !== null ? (int) $rap->id : null;
 
         return view('site.movies.index', [
-            'movies' => $this->data->searchMovies($keyword, $genre),
+            'movies' => $this->data->searchMovies($keyword, $genre, $rapId),
             'keyword' => $keyword,
             'genreId' => $genre,
             'page' => 1,
@@ -68,11 +75,20 @@ class MovieController extends Controller
         ]);
     }
 
-    public function show(int $movie): View
+    public function show(Request $request, int $movie): View
     {
         $row = $this->data->movie($movie);
         abort_if($row === null, 404);
+        $rap = $this->data->resolveSelectedRap($request);
+        $rapId = $rap !== null ? (int) $rap->id : null;
+        $canBook = ! $this->data->lichchieuUsesRapBranch()
+            || $rapId === null
+            || $this->data->movieHasFutureScheduleAtRap($movie, $rapId);
 
-        return view('site.movies.show', ['movie' => $row]);
+        return view('site.movies.show', [
+            'movie' => $row,
+            'canBook' => $canBook,
+            'selectedRap' => $rap,
+        ]);
     }
 }

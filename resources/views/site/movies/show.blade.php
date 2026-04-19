@@ -21,9 +21,21 @@
                 <div class="cp-meta-row"><strong>Thể loại</strong> {{ $movie->name }}</div>
                 <div class="cp-meta-row"><strong>Đạo diễn</strong> {{ $movie->daodien }}</div>
                 <div class="cp-meta-row"><strong>Diễn viên</strong> {{ $movie->dienvien }}</div>
-                <a href="{{ route('booking.schedule', ['movie' => $movie->id]) }}" class="cp-btn-book">
-                    <i class="fa-solid fa-ticket"></i> Đặt vé ngay
-                </a>
+                @php
+                    $bookParams = ['movie' => $movie->id];
+                    if (! empty($selectedRap)) {
+                        $bookParams['rap_id'] = $selectedRap->id;
+                    }
+                @endphp
+                @if($canBook ?? true)
+                    <a href="{{ route('booking.schedule', $bookParams) }}" class="cp-btn-book">
+                        <i class="fa-solid fa-ticket"></i> Đặt vé ngay
+                    </a>
+                @else
+                    <p class="cp-hint" style="font-style:normal;margin:0;color:#fca5a5;">
+                        Phim chưa có lịch chiếu sắp tới tại rạp bạn đang chọn. Đổi chi nhánh ở header hoặc trang <a href="{{ route('pages.cinemas') }}" style="color:#facc15;">Rạp chiếu</a>.
+                    </p>
+                @endif
             </div>
         </div>
 

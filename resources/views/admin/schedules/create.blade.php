@@ -16,6 +16,17 @@
                 @endforeach
             </select>
 
+            @if(count($raps ?? []) > 0)
+                <label for="id_rap">Chi nhánh / Rạp</label>
+                <select id="id_rap" name="id_rap" required>
+                    <option value="">— Chọn rạp —</option>
+                    @foreach($raps as $r)
+                        <option value="{{ $r->id }}" @selected((int) old('id_rap') === (int) $r->id)>{{ $r->name }}</option>
+                    @endforeach
+                </select>
+                <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Lịch này chỉ áp dụng tại rạp đã chọn; suất chiếu phải dùng phòng thuộc rạp đó.</p>
+            @endif
+
             <label for="ngay_chieu">Ngày chiếu</label>
             <input type="date" id="ngay_chieu" name="ngay_chieu" value="{{ old('ngay_chieu', $minDate) }}" min="{{ $minDate }}" required>
             <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Chỉ nhận ngày hôm nay trở đi. Lịch ngày quá khứ sẽ không hiển thị cho khách đặt vé.</p>

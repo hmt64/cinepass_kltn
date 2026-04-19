@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Services\CinepassDataService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -16,9 +19,25 @@ class PageController extends Controller
         return view('site.pages.contact');
     }
 
-    public function cinemas(): View
+    public function cinemas(Request $request): View
     {
-        return view('site.pages.cinemas');
+        return view('site.pages.cinemas', [
+            'raps' => $this->data->allPublicRaps(),
+            'selectedRap' => $this->data->resolveSelectedRap($request),
+        ]);
+    }
+
+    public function selectCinema(Request $request): RedirectResponse
+    {
+        if (! Schema::hasTable('rapchieu')) {
+            return redirect()->back();
+        }
+        $data = $request->validate([
+            'rap_id' => ['required', 'integer', 'exists:rapchieu,id'],
+        ]);
+        $this->data->setSelectedRapId($request, (int) $data['rap_id']);
+
+        return redirect()->back();
     }
 
     public function news(): View

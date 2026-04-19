@@ -31,12 +31,18 @@ class AdminDataService
         $genres = (int) DB::selectOne('SELECT COUNT(*) AS c FROM loaiphim')->c;
         $customers = (int) DB::selectOne('SELECT COUNT(*) AS c FROM taikhoan WHERE vai_tro = 0')->c;
         $tickets = (int) DB::selectOne('SELECT COUNT(*) AS c FROM ve WHERE trang_thai IN (1,2,4)')->c;
+        $raps = Schema::hasTable('rapchieu')
+            ? (int) DB::selectOne('SELECT COUNT(*) AS c FROM rapchieu')->c
+            : 0;
+        $rooms = (int) DB::selectOne('SELECT COUNT(*) AS c FROM phongchieu')->c;
 
         return [
             'movies' => $movies,
             'genres' => $genres,
             'customers' => $customers,
             'tickets' => $tickets,
+            'raps' => $raps,
+            'rooms' => $rooms,
         ];
     }
 
@@ -340,6 +346,16 @@ class AdminDataService
     /** @return list<object> */
     public function allSchedules(): array
     {
+        if (Schema::hasTable('rapchieu') && Schema::hasColumn('lichchieu', 'id_rap')) {
+            return DB::select('
+                SELECT l.*, phim.tieu_de, r.name AS ten_rap
+                FROM lichchieu l
+                INNER JOIN phim ON phim.id = l.id_phim
+                LEFT JOIN rapchieu r ON r.id = l.id_rap
+                ORDER BY l.ngay_chieu DESC, l.id DESC
+            ');
+        }
+
         return DB::select('
             SELECT l.*, phim.tieu_de
             FROM lichchieu l
@@ -353,20 +369,68 @@ class AdminDataService
         return DB::selectOne('SELECT * FROM lichchieu WHERE id = ?', [$id]);
     }
 
-    public function insertSchedule(int $movieId, string $ngayChieu): void
+    public function insertSchedule(int $movieId, string $ngayChieu, ?int $idRap = null): void
     {
-        DB::table('lichchieu')->insert([
+        $payload = [
             'id_phim' => $movieId,
             'ngay_chieu' => $ngayChieu,
-        ]);
+        ];
+        if (Schema::hasColumn('lichchieu', 'id_rap')) {
+            $payload['id_rap'] = $idRap;
+        }
+        DB::table('lichchieu')->insert($payload);
     }
 
-    public function updateSchedule(int $id, int $movieId, string $ngayChieu): void
+    public function updateSchedule(int $id, int $movieId, string $ngayChieu, ?int $idRap = null): void
     {
-        DB::table('lichchieu')->where('id', $id)->update([
+        if ($this->countSlotsInSchedule($id) > 0 && Schema::hasColumn('lichchieu', 'id_rap')) {
+            $row = $this->schedule($id);
+            $idRap = $row !== null && $row->id_rap !== null ? (int) $row->id_rap : null;
+        }
+        $payload = [
             'id_phim' => $movieId,
             'ngay_chieu' => $ngayChieu,
-        ]);
+        ];
+        if (Schema::hasColumn('lichchieu', 'id_rap')) {
+            $payload['id_rap'] = $idRap;
+        }
+        DB::table('lichchieu')->where('id', $id)->update($payload);
+    }
+
+    /** Phòng thuộc đúng rạp của lịch (để chọn suất). @return list<object> */
+    public function roomsForSchedule(int $scheduleId): array
+    {
+        $sch = $this->schedule($scheduleId);
+        if ($sch === null) {
+            return [];
+        }
+        if (Schema::hasColumn('lichchieu', 'id_rap') && Schema::hasColumn('phongchieu', 'id_rap')) {
+            $rid = (int) ($sch->id_rap ?? 0);
+            if ($rid > 0) {
+                return DB::select('SELECT * FROM phongchieu WHERE id_rap = ? ORDER BY id ASC', [$rid]);
+            }
+        }
+
+        return $this->allRooms();
+    }
+
+    public function roomBelongsToScheduleRap(int $roomId, int $scheduleId): bool
+    {
+        if (! Schema::hasColumn('lichchieu', 'id_rap') || ! Schema::hasColumn('phongchieu', 'id_rap')) {
+            return true;
+        }
+        $sch = $this->schedule($scheduleId);
+        $room = $this->room($roomId);
+        if ($sch === null || $room === null) {
+            return false;
+        }
+        $sr = (int) ($sch->id_rap ?? 0);
+        $rr = (int) ($room->id_rap ?? 0);
+        if ($sr === 0) {
+            return true;
+        }
+
+        return $sr === $rr;
     }
 
     public function deleteSchedule(int $id): void
@@ -384,6 +448,18 @@ class AdminDataService
     /** @return list<object> */
     public function allTimeSlots(): array
     {
+        if (Schema::hasTable('rapchieu') && Schema::hasColumn('lichchieu', 'id_rap')) {
+            return DB::select('
+                SELECT g.*, l.ngay_chieu, l.id_rap, phim.tieu_de, p.name AS ten_phong, r.name AS ten_rap
+                FROM khung_gio_chieu g
+                INNER JOIN lichchieu l ON l.id = g.id_lich_chieu
+                INNER JOIN phim ON phim.id = l.id_phim
+                INNER JOIN phongchieu p ON p.id = g.id_phong
+                LEFT JOIN rapchieu r ON r.id = l.id_rap
+                ORDER BY l.ngay_chieu ASC, g.thoi_gian_chieu ASC, g.id ASC
+            ');
+        }
+
         return DB::select('
             SELECT g.*, l.ngay_chieu, phim.tieu_de, p.name AS ten_phong
             FROM khung_gio_chieu g

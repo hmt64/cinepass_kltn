@@ -30,7 +30,13 @@
                             $dayVn = $daysVn[$dayEn] ?? $dayEn;
                             $active = (int) $activeScheduleId === (int) $l->id ? 'active' : '';
                         @endphp
-                        <a href="{{ route('booking.schedule', ['movie' => $movie->id, 'schedule_id' => $l->id]) }}" class="cp-date-chip {{ $active }}">
+                        @php
+                            $dateLink = ['movie' => $movie->id, 'schedule_id' => $l->id];
+                            if (! empty($selectedRap)) {
+                                $dateLink['rap_id'] = $selectedRap->id;
+                            }
+                        @endphp
+                        <a href="{{ route('booking.schedule', $dateLink) }}" class="cp-date-chip {{ $active }}">
                             <span class="cp-date-chip__d">{{ $df }}</span>
                             <span class="cp-date-chip__w">{{ $dayVn }}</span>
                         </a>
@@ -42,7 +48,13 @@
                 @if($activeScheduleId > 0)
                     <div class="cp-divider-soft"></div>
                     <h3 class="cp-booking-panel__title">Suất chiếu</h3>
-                    <span class="cp-venue-line"><i class="fa fa-map-marker"></i> Rạp CinePass Hà Đông</span>
+                    <span class="cp-venue-line"><i class="fa fa-map-marker"></i>
+                        @if(!empty($selectedRap))
+                            {{ $selectedRap->name }}
+                        @else
+                            CinePass
+                        @endif
+                    </span>
                     @if($errors->has('booking'))
                         <p class="cp-hint" style="font-style:normal;color:#f87171;">{{ $errors->first('booking') }}</p>
                     @endif

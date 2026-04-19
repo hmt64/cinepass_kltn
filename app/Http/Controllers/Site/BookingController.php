@@ -22,8 +22,14 @@ class BookingController extends Controller
         $phim = $this->data->movie($movie);
         abort_if($phim === null, 404);
 
+        if ((int) $request->query('rap_id', 0) > 0) {
+            $this->data->setSelectedRapId($request, (int) $request->query('rap_id'));
+        }
+        $selectedRap = $this->data->resolveSelectedRap($request);
+        $rapId = $selectedRap !== null ? (int) $selectedRap->id : null;
+
         $today = now()->format('Y-m-d');
-        $allSchedules = $this->data->schedulesForMovie($movie);
+        $allSchedules = $this->data->schedulesForMovie($movie, $rapId);
         $schedules = array_values(array_filter(
             $allSchedules,
             static fn ($row) => substr((string) ($row->ngay_chieu ?? ''), 0, 10) >= $today
@@ -49,6 +55,7 @@ class BookingController extends Controller
             'schedules' => $schedules,
             'timeSlots' => $timeSlots,
             'activeScheduleId' => $scheduleId,
+            'selectedRap' => $selectedRap,
         ]);
     }
 
@@ -62,8 +69,14 @@ class BookingController extends Controller
         abort_if($summary === null, 404);
 
         if (ShowtimeSlot::hasStarted($summary->ngay_chieu ?? '', $summary->thoi_gian_chieu ?? '')) {
+            $back = ['movie' => $movie, 'schedule_id' => $scheduleId];
+            $rid = $this->data->resolveSelectedRap($request)?->id;
+            if ($rid) {
+                $back['rap_id'] = (int) $rid;
+            }
+
             return redirect()
-                ->route('booking.schedule', ['movie' => $movie, 'schedule_id' => $scheduleId])
+                ->route('booking.schedule', $back)
                 ->withErrors(['booking' => 'Suất chiếu này đã qua giờ, vui lòng chọn suất khác.']);
         }
 

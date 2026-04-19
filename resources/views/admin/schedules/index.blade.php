@@ -11,6 +11,9 @@
                 <tr>
                     <th>ID</th>
                     <th>Phim</th>
+                    @if(isset($schedules[0]) && property_exists($schedules[0], 'ten_rap'))
+                        <th>Rạp</th>
+                    @endif
                     <th>Ngày chiếu</th>
                     <th style="width:180px;"></th>
                 </tr>
@@ -21,6 +24,9 @@
                     <tr @class(['cp-row-past' => $isPast])>
                         <td>{{ $l->id }}</td>
                         <td>{{ $l->tieu_de }}</td>
+                        @if(property_exists($l, 'ten_rap'))
+                            <td>{{ $l->ten_rap ?? '—' }}</td>
+                        @endif
                         <td>
                             {{ $l->ngay_chieu }}
                             @if($isPast)

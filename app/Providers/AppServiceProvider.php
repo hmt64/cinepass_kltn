@@ -23,9 +23,14 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('layouts.site', function ($view) {
             try {
-                $view->with('navGenres', app(CinepassDataService::class)->allGenres());
+                $data = app(CinepassDataService::class);
+                $view->with('navGenres', $data->allGenres());
+                $view->with('headerRaps', $data->lichchieuUsesRapBranch() ? $data->allPublicRaps() : []);
+                $view->with('selectedRap', $data->lichchieuUsesRapBranch() ? $data->resolveSelectedRap(request()) : null);
             } catch (\Throwable) {
                 $view->with('navGenres', []);
+                $view->with('headerRaps', []);
+                $view->with('selectedRap', null);
             }
         });
     }

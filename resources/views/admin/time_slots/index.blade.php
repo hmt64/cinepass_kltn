@@ -11,6 +11,9 @@
                 <tr>
                     <th>ID</th>
                     <th>Phim</th>
+                    @if(isset($slots[0]) && property_exists($slots[0], 'ten_rap'))
+                        <th>Rạp</th>
+                    @endif
                     <th>Ngày</th>
                     <th>Giờ chiếu</th>
                     <th>Phòng</th>
@@ -22,6 +25,9 @@
                     <tr>
                         <td>{{ $g->id }}</td>
                         <td>{{ $g->tieu_de }}</td>
+                        @if(property_exists($g, 'ten_rap'))
+                            <td>{{ $g->ten_rap ?? '—' }}</td>
+                        @endif
                         <td>{{ $g->ngay_chieu }}</td>
                         <td>{{ $g->thoi_gian_chieu }}</td>
                         <td>{{ $g->ten_phong }}</td>

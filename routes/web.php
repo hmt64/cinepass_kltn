@@ -47,6 +47,7 @@ Route::get('/booking/success', [BookingController::class, 'success'])->name('boo
 
 Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
 Route::get('/cinemas', [PageController::class, 'cinemas'])->name('pages.cinemas');
+Route::post('/cinema/select', [PageController::class, 'selectCinema'])->name('cinema.select');
 Route::get('/news', [PageController::class, 'news'])->name('pages.news');
 Route::get('/news/{article}', [PageController::class, 'newsShow'])->name('pages.news.show')->whereNumber('article');
 

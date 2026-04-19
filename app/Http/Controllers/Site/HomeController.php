@@ -17,8 +17,11 @@ class HomeController extends Controller
     {
         $request->session()->forget(['booking_flow', 'booking_invoice_id', 'booking_ticket_id']);
 
+        $rap = $this->data->resolveSelectedRap($request);
+        $rapId = $rap !== null ? (int) $rap->id : null;
+
         return view('site.home', [
-            'hotMovies' => $this->data->hotMovies(),
+            'hotMovies' => $this->data->hotMovies($rapId),
             'comingSoonMovies' => $this->data->comingSoonMovies(),
         ]);
     }

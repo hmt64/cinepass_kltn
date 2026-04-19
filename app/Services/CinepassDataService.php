@@ -3,11 +3,89 @@
 namespace App\Services;
 
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class CinepassDataService
 {
+    public function lichchieuUsesRapBranch(): bool
+    {
+        return Schema::hasTable('lichchieu')
+            && Schema::hasColumn('lichchieu', 'id_rap')
+            && Schema::hasTable('rapchieu');
+    }
+
+    /** @return list<object> */
+    public function allPublicRaps(): array
+    {
+        if (! Schema::hasTable('rapchieu')) {
+            return [];
+        }
+
+        return DB::select('SELECT id, name, dia_chi FROM rapchieu ORDER BY id ASC');
+    }
+
+    public function publicRap(int $id): ?object
+    {
+        if (! Schema::hasTable('rapchieu')) {
+            return null;
+        }
+
+        return DB::selectOne('SELECT id, name, dia_chi FROM rapchieu WHERE id = ?', [$id]);
+    }
+
+    /** Rạp đang chọn trên site (session), mặc định rạp đầu tiên. */
+    public function resolveSelectedRap(Request $request): ?object
+    {
+        if (! $this->lichchieuUsesRapBranch()) {
+            return null;
+        }
+        $raps = $this->allPublicRaps();
+        if ($raps === []) {
+            return null;
+        }
+        $id = (int) $request->session()->get('cinepass_selected_rap_id', 0);
+        if ($id > 0) {
+            foreach ($raps as $rap) {
+                if ((int) $rap->id === $id) {
+                    return $rap;
+                }
+            }
+        }
+        $first = $raps[0];
+        $request->session()->put('cinepass_selected_rap_id', (int) $first->id);
+
+        return $first;
+    }
+
+    public function setSelectedRapId(Request $request, int $rapId): bool
+    {
+        if (! $this->lichchieuUsesRapBranch() || $rapId < 1) {
+            return false;
+        }
+        $ok = DB::table('rapchieu')->where('id', $rapId)->exists();
+        if ($ok) {
+            $request->session()->put('cinepass_selected_rap_id', $rapId);
+        }
+
+        return $ok;
+    }
+
+    public function movieHasFutureScheduleAtRap(int $movieId, int $rapId): bool
+    {
+        if (! $this->lichchieuUsesRapBranch() || $rapId < 1) {
+            return true;
+        }
+        $row = DB::selectOne('
+            SELECT 1 AS ok FROM lichchieu
+            WHERE id_phim = ? AND id_rap = ? AND DATE(ngay_chieu) >= CURDATE()
+            LIMIT 1
+        ', [$movieId, $rapId]);
+
+        return $row !== null;
+    }
+
     /** Danh sách tin (không tải nội dung dài). @return list<object> */
     public function newsArticles(): array
     {
@@ -36,20 +114,30 @@ class CinepassDataService
         return DB::select('SELECT * FROM loaiphim WHERE 1 ORDER BY id ASC');
     }
 
-    public function hotMovies(): array
+    public function hotMovies(?int $rapId = null): array
     {
+        $branch = '';
+        $bindings = [];
+        if ($this->lichchieuUsesRapBranch() && $rapId !== null && $rapId > 0) {
+            $branch = ' AND EXISTS (
+                SELECT 1 FROM lichchieu lx
+                WHERE lx.id_phim = p.id AND lx.id_rap = ? AND DATE(lx.ngay_chieu) >= CURDATE()
+            ) ';
+            $bindings[] = $rapId;
+        }
+
         return DB::select('
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi, COUNT(v.id) AS tong_so_ve
             FROM phim p
             INNER JOIN loaiphim ON loaiphim.id = p.id_loai
-            LEFT JOIN ve v ON v.id_phim = p.id
-            WHERE v.trang_thai IN (1, 2, 4)
+            LEFT JOIN ve v ON v.id_phim = p.id AND v.trang_thai IN (1, 2, 4)
+            WHERE 1 = 1 '.$branch.'
             GROUP BY p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                      loaiphim.name, p.quoc_gia, p.gia_han_tuoi
             ORDER BY tong_so_ve DESC
             LIMIT 6
-        ');
+        ', $bindings);
     }
 
     public function comingSoonMovies(): array
@@ -63,38 +151,68 @@ class CinepassDataService
         ');
     }
 
-    public function nowShowingMovies(): array
+    public function nowShowingMovies(?int $rapId = null): array
     {
+        $branch = '';
+        $bindings = [];
+        if ($this->lichchieuUsesRapBranch() && $rapId !== null && $rapId > 0) {
+            $branch = ' AND EXISTS (
+                SELECT 1 FROM lichchieu lx
+                WHERE lx.id_phim = p.id AND lx.id_rap = ? AND DATE(lx.ngay_chieu) >= CURDATE()
+            ) ';
+            $bindings[] = $rapId;
+        }
+
         return DB::select('
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi
             FROM phim p
             INNER JOIN loaiphim ON loaiphim.id = p.id_loai
-            WHERE p.date_phat_hanh < CURDATE()
-        ');
+            WHERE p.date_phat_hanh < CURDATE() '.$branch.'
+            ORDER BY p.id DESC
+        ', $bindings);
     }
 
-    public function countAllMovies(): int
+    public function countAllMovies(?int $rapId = null): int
     {
+        if ($this->lichchieuUsesRapBranch() && $rapId !== null && $rapId > 0) {
+            return (int) DB::selectOne('
+                SELECT COUNT(DISTINCT p.id) AS c
+                FROM phim p
+                INNER JOIN lichchieu l ON l.id_phim = p.id AND l.id_rap = ? AND DATE(l.ngay_chieu) >= CURDATE()
+            ', [$rapId])->c;
+        }
+
         return (int) DB::table('phim')->count();
     }
 
-    public function paginatedMovies(int $page = 1, int $perPage = 8): array
+    public function paginatedMovies(int $page = 1, int $perPage = 8, ?int $rapId = null): array
     {
         $offset = max(0, ($page - 1) * $perPage);
+        $branch = '';
+        $bindings = [];
+        if ($this->lichchieuUsesRapBranch() && $rapId !== null && $rapId > 0) {
+            $branch = ' AND EXISTS (
+                SELECT 1 FROM lichchieu lx
+                WHERE lx.id_phim = p.id AND lx.id_rap = ? AND DATE(lx.ngay_chieu) >= CURDATE()
+            ) ';
+            $bindings[] = $rapId;
+        }
+        $bindings[] = $perPage;
+        $bindings[] = $offset;
 
         return DB::select('
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi, p.link_trailer
             FROM phim p
             INNER JOIN loaiphim ON loaiphim.id = p.id_loai
-            WHERE 1
+            WHERE 1 = 1 '.$branch.'
             ORDER BY p.id ASC
             LIMIT ? OFFSET ?
-        ', [$perPage, $offset]);
+        ', $bindings);
     }
 
-    public function searchMovies(string $keyword, int $genreId = 0): array
+    public function searchMovies(string $keyword, int $genreId = 0, ?int $rapId = null): array
     {
         $sql = '
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
@@ -111,6 +229,13 @@ class CinepassDataService
         if ($genreId > 0) {
             $sql .= ' AND p.id_loai = ?';
             $bindings[] = $genreId;
+        }
+        if ($this->lichchieuUsesRapBranch() && $rapId !== null && $rapId > 0) {
+            $sql .= ' AND EXISTS (
+                SELECT 1 FROM lichchieu lx
+                WHERE lx.id_phim = p.id AND lx.id_rap = ? AND DATE(lx.ngay_chieu) >= CURDATE()
+            ) ';
+            $bindings[] = $rapId;
         }
         $sql .= ' ORDER BY p.id DESC';
 
@@ -135,8 +260,18 @@ class CinepassDataService
         ', [$id]);
     }
 
-    public function schedulesForMovie(int $movieId): array
+    public function schedulesForMovie(int $movieId, ?int $rapId = null): array
     {
+        if ($this->lichchieuUsesRapBranch() && $rapId !== null && $rapId > 0) {
+            return DB::select('
+                SELECT l.id, l.ngay_chieu, phim.tieu_de
+                FROM lichchieu l
+                LEFT JOIN phim ON phim.id = l.id_phim
+                WHERE l.id_phim = ? AND l.id_rap = ?
+                ORDER BY l.ngay_chieu ASC
+            ', [$movieId, $rapId]);
+        }
+
         return DB::select('
             SELECT l.id, l.ngay_chieu, phim.tieu_de
             FROM lichchieu l
@@ -159,13 +294,19 @@ class CinepassDataService
 
     public function bookingSummary(int $movieId, int $scheduleId, int $slotId): ?object
     {
+        $roomGuard = '';
+        if (Schema::hasColumn('lichchieu', 'id_rap') && Schema::hasColumn('phongchieu', 'id_rap')) {
+            $roomGuard = ' AND (lichchieu.id_rap IS NULL OR phongchieu.id_rap = lichchieu.id_rap) ';
+        }
+
         return DB::selectOne('
             SELECT phim.id AS id_phim, phim.tieu_de, lichchieu.ngay_chieu, khung_gio_chieu.thoi_gian_chieu,
                    lichchieu.id AS id_lichchieu, khung_gio_chieu.id AS id_gio
             FROM phim
             INNER JOIN lichchieu ON phim.id = lichchieu.id_phim
             INNER JOIN khung_gio_chieu ON lichchieu.id = khung_gio_chieu.id_lich_chieu
-            WHERE phim.id = ? AND lichchieu.id = ? AND khung_gio_chieu.id = ?
+            INNER JOIN phongchieu ON phongchieu.id = khung_gio_chieu.id_phong
+            WHERE phim.id = ? AND lichchieu.id = ? AND khung_gio_chieu.id = ? '.$roomGuard.'
         ', [$movieId, $scheduleId, $slotId]);
     }
 

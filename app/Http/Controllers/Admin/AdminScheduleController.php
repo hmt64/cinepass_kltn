@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\AdminDataService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AdminScheduleController extends Controller
@@ -27,19 +28,27 @@ class AdminScheduleController extends Controller
         return view('admin.schedules.create', [
             'movies' => $this->admin->adminMovieList(null, null),
             'minDate' => now()->format('Y-m-d'),
+            'raps' => Schema::hasTable('rapchieu') && Schema::hasColumn('lichchieu', 'id_rap')
+                ? $this->admin->allRaps()
+                : [],
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        $rules = [
             'id_phim' => ['required', 'integer', 'exists:phim,id'],
             'ngay_chieu' => ['required', 'date', 'after_or_equal:today'],
-        ], [
+        ];
+        if (Schema::hasTable('rapchieu') && Schema::hasColumn('lichchieu', 'id_rap') && count($this->admin->allRaps()) > 0) {
+            $rules['id_rap'] = ['required', 'integer', 'exists:rapchieu,id'];
+        }
+        $data = $request->validate($rules, [
             'ngay_chieu.after_or_equal' => 'Ngày chiếu phải là hôm nay hoặc tương lai.',
         ]);
 
-        $this->admin->insertSchedule((int) $data['id_phim'], $data['ngay_chieu']);
+        $rapId = Schema::hasColumn('lichchieu', 'id_rap') ? (int) ($data['id_rap'] ?? 0) : null;
+        $this->admin->insertSchedule((int) $data['id_phim'], $data['ngay_chieu'], $rapId > 0 ? $rapId : null);
 
         return redirect()->route('admin.schedules.index')->with('ok', 'Đã thêm lịch chiếu.');
     }
@@ -53,6 +62,10 @@ class AdminScheduleController extends Controller
             'schedule' => $row,
             'movies' => $this->admin->adminMovieList(null, null),
             'minDate' => now()->format('Y-m-d'),
+            'raps' => Schema::hasTable('rapchieu') && Schema::hasColumn('lichchieu', 'id_rap')
+                ? $this->admin->allRaps()
+                : [],
+            'slotCount' => $this->admin->countSlotsInSchedule($schedule),
         ]);
     }
 
@@ -60,14 +73,29 @@ class AdminScheduleController extends Controller
     {
         abort_if($this->admin->schedule($schedule) === null, 404);
 
-        $data = $request->validate([
+        $rules = [
             'id_phim' => ['required', 'integer', 'exists:phim,id'],
             'ngay_chieu' => ['required', 'date', 'after_or_equal:today'],
-        ], [
+        ];
+        if (Schema::hasTable('rapchieu') && Schema::hasColumn('lichchieu', 'id_rap')
+            && $this->admin->countSlotsInSchedule($schedule) === 0
+            && count($this->admin->allRaps()) > 0) {
+            $rules['id_rap'] = ['required', 'integer', 'exists:rapchieu,id'];
+        }
+        $data = $request->validate($rules, [
             'ngay_chieu.after_or_equal' => 'Ngày chiếu phải là hôm nay hoặc tương lai.',
         ]);
 
-        $this->admin->updateSchedule($schedule, (int) $data['id_phim'], $data['ngay_chieu']);
+        $rapId = null;
+        if (Schema::hasColumn('lichchieu', 'id_rap')) {
+            $rapId = $this->admin->countSlotsInSchedule($schedule) > 0
+                ? null
+                : (int) ($data['id_rap'] ?? 0);
+            if ($rapId === 0) {
+                $rapId = null;
+            }
+        }
+        $this->admin->updateSchedule($schedule, (int) $data['id_phim'], $data['ngay_chieu'], $rapId);
 
         return redirect()->route('admin.schedules.index')->with('ok', 'Đã cập nhật lịch chiếu.');
     }

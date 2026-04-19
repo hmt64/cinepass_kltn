@@ -16,6 +16,18 @@
                 @endforeach
             </select>
 
+            @if(count($raps ?? []) > 0)
+                <label for="id_rap">Chi nhánh / Rạp</label>
+                <select id="id_rap" name="id_rap" @if(($slotCount ?? 0) > 0) disabled @else required @endif>
+                    @foreach($raps as $r)
+                        <option value="{{ $r->id }}" @selected((int) old('id_rap', $schedule->id_rap ?? 0) === (int) $r->id)>{{ $r->name }}</option>
+                    @endforeach
+                </select>
+                @if(($slotCount ?? 0) > 0)
+                    <p style="font-size:12px;color:#fca5a5;margin-top:4px;">Đã có suất chiếu — không đổi rạp. Xóa hết suất trước nếu cần đổi chi nhánh.</p>
+                @endif
+            @endif
+
             @php
                 $currentDate = substr((string) $schedule->ngay_chieu, 0, 10);
                 $isPast = $currentDate !== '' && $currentDate < $minDate;

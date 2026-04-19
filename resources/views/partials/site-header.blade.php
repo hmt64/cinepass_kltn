@@ -110,6 +110,36 @@
         gap: 8px;
         font-size: 15px;
     }
+    .cp-header-rap-form {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .cp-header-rap-form label {
+        font-size: 13px;
+        color: #cbd5e1;
+        white-space: nowrap;
+    }
+    .cp-header-rap-form select {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid rgba(250, 204, 21, 0.35);
+        border-radius: 8px;
+        padding: 8px 28px 8px 10px;
+        font-size: 14px;
+        font-weight: 600;
+        max-width: 220px;
+        cursor: pointer;
+    }
+    .cp-header-rap-pill {
+        font-size: 13px;
+        color: #fde68a;
+        border: 1px solid rgba(250, 204, 21, 0.4);
+        padding: 6px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
     .search-box-wrap { position: relative; }
     .search-box-wrap input {
         background: #fff;
@@ -243,6 +273,20 @@
             <div class="header-right-group">
                 <a href="{{ route('movies.now-showing') }}" class="btn-ticket">🎫 ĐẶT VÉ NGAY</a>
                 <a href="#" class="btn-combo">🍿 ĐẶT BẮP NƯỚC</a>
+
+                @if(count($headerRaps ?? []) > 1)
+                    <form class="cp-header-rap-form" method="post" action="{{ route('cinema.select') }}">
+                        @csrf
+                        <label for="header_rap_id">Rạp</label>
+                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="Chọn chi nhánh">
+                            @foreach($headerRaps as $r)
+                                <option value="{{ $r->id }}" @selected(isset($selectedRap) && (int) $selectedRap->id === (int) $r->id)>{{ $r->name }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                @elseif(count($headerRaps ?? []) === 1)
+                    <span class="cp-header-rap-pill" title="Chi nhánh">{{ $headerRaps[0]->name }}</span>
+                @endif
 
                 <div class="search-box-wrap">
                     <form action="{{ route('movies.index') }}" method="get" style="margin:0;">

@@ -37,6 +37,12 @@ class AdminTimeSlotController extends Controller
             'thoi_gian_chieu' => ['required', 'string', 'max:32'],
         ]);
 
+        if (! $this->admin->roomBelongsToScheduleRap((int) $data['id_phong'], (int) $data['id_lich_chieu'])) {
+            return redirect()->back()->withInput()->withErrors([
+                'id_phong' => 'Phòng chiếu phải thuộc cùng chi nhánh / rạp với lịch đã chọn.',
+            ]);
+        }
+
         $this->admin->insertTimeSlot(
             (int) $data['id_lich_chieu'],
             trim($data['thoi_gian_chieu']),
@@ -67,6 +73,12 @@ class AdminTimeSlotController extends Controller
             'id_phong' => ['required', 'integer', 'exists:phongchieu,id'],
             'thoi_gian_chieu' => ['required', 'string', 'max:32'],
         ]);
+
+        if (! $this->admin->roomBelongsToScheduleRap((int) $data['id_phong'], (int) $data['id_lich_chieu'])) {
+            return redirect()->back()->withInput()->withErrors([
+                'id_phong' => 'Phòng chiếu phải thuộc cùng chi nhánh / rạp với lịch đã chọn.',
+            ]);
+        }
 
         $this->admin->updateTimeSlot(
             $time_slot,
