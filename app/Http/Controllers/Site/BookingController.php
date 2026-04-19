@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Mail\TicketPaidMail;
 use App\Services\CinepassDataService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -35,6 +36,20 @@ class BookingController extends Controller
         }
         $timeSlots = $scheduleId > 0 ? $this->data->timeSlotsForSchedule($scheduleId) : [];
 
+        $now = now();
+        $timeSlots = array_values(array_filter($timeSlots, static function ($g) use ($now) {
+            $date = substr((string) ($g->ngay_chieu ?? ''), 0, 10);
+            $time = substr((string) ($g->thoi_gian_chieu ?? ''), 0, 8);
+            if ($date === '' || $time === '') {
+                return true;
+            }
+            try {
+                return Carbon::parse($date.' '.$time)->greaterThan($now);
+            } catch (\Throwable) {
+                return true;
+            }
+        }));
+
         return view('site.booking.schedule', [
             'movie' => $phim,
             'schedules' => $schedules,
@@ -51,6 +66,20 @@ class BookingController extends Controller
 
         $summary = $this->data->bookingSummary($movie, $scheduleId, $slotId);
         abort_if($summary === null, 404);
+
+        $slotDate = substr((string) ($summary->ngay_chieu ?? ''), 0, 10);
+        $slotTime = substr((string) ($summary->thoi_gian_chieu ?? ''), 0, 8);
+        if ($slotDate !== '' && $slotTime !== '') {
+            try {
+                if (Carbon::parse($slotDate.' '.$slotTime)->lte(now())) {
+                    return redirect()
+                        ->route('booking.schedule', ['movie' => $movie, 'schedule_id' => $scheduleId])
+                        ->withErrors(['booking' => 'Suất chiếu này đã bắt đầu, vui lòng chọn suất khác.']);
+                }
+            } catch (\Throwable) {
+                // bỏ qua nếu parse lỗi, không chặn
+            }
+        }
 
         $seatStatuses = $this->data->seatHoldStatusByCode($slotId, $scheduleId, $movie);
         $locked = array_keys($seatStatuses);

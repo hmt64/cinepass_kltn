@@ -43,13 +43,16 @@
                     <div class="cp-divider-soft"></div>
                     <h3 class="cp-booking-panel__title">Suất chiếu</h3>
                     <span class="cp-venue-line"><i class="fa fa-map-marker"></i> Rạp CinePass Hà Đông</span>
+                    @if($errors->has('booking'))
+                        <p class="cp-hint" style="font-style:normal;color:#f87171;">{{ $errors->first('booking') }}</p>
+                    @endif
                     <div class="cp-time-row">
                         @forelse($timeSlots as $g)
                             <a href="{{ route('booking.seats', ['movie' => $movie->id, 'schedule_id' => $g->id_lich_chieu, 'slot_id' => $g->id]) }}" class="cp-time-chip">
                                 {{ date('H:i', strtotime($g->thoi_gian_chieu)) }}
                             </a>
                         @empty
-                            <p class="cp-hint" style="font-style:normal;">Không có suất trong ngày này.</p>
+                            <p class="cp-hint" style="font-style:normal;">Các suất trong ngày này đã qua hoặc chưa có suất nào.</p>
                         @endforelse
                     </div>
                 @else
