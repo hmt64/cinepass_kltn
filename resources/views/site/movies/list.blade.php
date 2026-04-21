@@ -18,7 +18,12 @@
                         </div>
                     </a>
                 @empty
-                    <p class="cp-empty">ChÆ°a cÃ³ dá»¯ liá»‡u.</p>
+                    <p class="cp-empty">
+                        Ch?a có phim phù h?p.
+                        @if(isset($selectedRap) && $selectedRap)
+                            Th? ??i <a href="{{ route('pages.cinemas') }}" style="color:#facc15;">chi nhánh r?p</a> ho?c thêm l?ch chi?u trong admin.
+                        @endif
+                    </p>
                 @endforelse
             </div>
         </div>

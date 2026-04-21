@@ -3,7 +3,7 @@
 @endphp
 
 <style>
-    /* Giữ bố cục header custom (mã cũ header.php) và ghi đè gozha-nav / style3860 */
+    /* Giu bo cuc header, ghi de gozha-nav / style3860 */
     .header-wrapper {
         background-color: #0f172a;
         color: #fff;
@@ -34,7 +34,7 @@
         padding: 0 15px;
         position: relative;
     }
-    /* Theme style3860: .logo { position:absolute } khiến chữ CINEPASS đè lên nút — đưa logo vào luồng flex */
+    /* Logo trong flex, khong absolute */
     .header-wrapper .logo {
         position: static !important;
         top: auto !important;
@@ -71,7 +71,6 @@
         position: relative;
         min-height: 52px;
     }
-    /* Theme: .control-panel { position:absolute } — reset để nằm trong hàng nút */
     .header-wrapper .header-main .control-panel {
         position: static !important;
         right: auto !important;
@@ -228,7 +227,6 @@
         }
     }
 
-    /* Icon menu mobile (fallback nếu thiếu ảnh gozha) */
     #navigation-toggle .icon-toggle {
         display: inline-block;
         width: 28px;
@@ -248,8 +246,8 @@
 
 <header class="header-wrapper">
     <div class="header-top-banner">
-        <span>Tải ứng dụng Cinestar Cinemas. Tra cứu lịch chiếu và đặt vé siêu nhanh</span>
-        <a href="#" class="btn-open">Mở</a>
+        <span>T?i ?ng d?ng Cinestar Cinemas. Tra c?u l?ch chi?u v� ??t v� si�u nhanh</span>
+        <a href="#" class="btn-open">M?</a>
     </div>
 
     <div class="container">
@@ -259,39 +257,39 @@
             </a>
 
             <div class="header-right-group">
-                <a href="{{ route('movies.now-showing') }}" class="btn-ticket" title="Phim đang chiếu tại rạp đang chờn">🎫 ĝặt vé ngay</a>
+                <a href="{{ route('movies.now-showing') }}" class="btn-ticket" title="Phim ?ang chi?u t?i r?p ?ang ch?n">??t v� ngay</a>
 
                 @if(count($headerRaps ?? []) > 1)
                     <form class="cp-header-rap-form" method="post" action="{{ route('cinema.select') }}">
                         @csrf
-                        <label for="header_rap_id">Rạp</label>
-                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="Chờn chi nhánh">
+                        <label for="header_rap_id">R?p</label>
+                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="Ch?n chi nh�nh">
                             @foreach($headerRaps as $r)
                                 <option value="{{ $r->id }}" @selected(isset($selectedRap) && (int) $selectedRap->id === (int) $r->id)>{{ $r->name }}</option>
                             @endforeach
                         </select>
                     </form>
                 @elseif(count($headerRaps ?? []) === 1)
-                    <span class="cp-header-rap-pill" title="Chi nhánh">{{ $headerRaps[0]->name }}</span>
+                    <span class="cp-header-rap-pill" title="Chi nh�nh">{{ $headerRaps[0]->name }}</span>
                 @endif
 
                 <div class="search-box-wrap">
                     <form action="{{ route('movies.index') }}" method="get" style="margin:0;">
-                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Tìm phim, rạp">
+                        <input type="text" name="q" value="{{ request('q') }}" placeholder="T�m phim, r?p">
                         <i class="fa fa-search"></i>
                     </form>
                 </div>
 
                 <div class="control-panel">
                     @if($user)
-                        <a href="{{ route('account.login') }}" class="user-login">👤 {{ $user['name'] ?? 'Khách' }}</a>
+                        <a href="{{ route('account.login') }}" class="user-login">{{ $user['name'] ?? 'Kh�ch' }}</a>
                     @else
-                        <a href="{{ route('account.login') }}" class="user-login">👤 ĝăng nhập</a>
+                        <a href="{{ route('account.login') }}" class="user-login">??ng nh?p</a>
                     @endif
                 </div>
 
                 <div class="lang-select">
-                    <img src="https://flagcdn.com/w20/vn.png" width="20" alt="VN"> VN ▾
+                    <img src="https://flagcdn.com/w20/vn.png" width="20" alt="VN"> VN
                 </div>
             </div>
         </div>
@@ -299,14 +297,14 @@
         <nav id="navigation-box">
             <a href="#" id="navigation-toggle">
                 <span class="menu-icon">
-                    <span class="icon-toggle" role="button" aria-label="Toggle Navigation">
+                    <span class="icon-toggle" role="button" aria-label="M? menu">
                         <span class="lines"></span>
                     </span>
                 </span>
             </a>
 
             <ul id="navigation">
-                <li><a href="{{ route('home') }}">Trang chủ</a></li>
+                <li><a href="{{ route('home') }}">Trang ch?</a></li>
                 <li>
                     <span class="sub-nav-toggle plus"></span>
                     <a href="{{ route('movies.index', ['page' => 1]) }}">Phim</a>
@@ -316,16 +314,16 @@
                 </li>
                 <li>
                     <span class="sub-nav-toggle plus"></span>
-                    <a href="#">Thể loại</a>
+                    <a href="#">Th? lo?i</a>
                     <ul>
                         @foreach(($navGenres ?? []) as $loaip)
                             <li><a href="{{ route('movies.by-genre', ['genre' => $loaip->id]) }}">{{ $loaip->name }}</a></li>
                         @endforeach
                     </ul>
                 </li>
-                <li><a href="{{ route('pages.cinemas') }}">Rạp chiếu</a></li>
-                <li><a href="{{ route('pages.contact') }}">Liên hệ</a></li>
-                <li><a href="{{ route('pages.news') }}">Tin tức</a></li>
+                <li><a href="{{ route('pages.cinemas') }}">R?p chi?u</a></li>
+                <li><a href="{{ route('pages.contact') }}">Li�n h?</a></li>
+                <li><a href="{{ route('pages.news') }}">Tin t?c</a></li>
             </ul>
         </nav>
     </div>

@@ -35,7 +35,7 @@ class CinepassDataService
         return DB::selectOne('SELECT id, name, dia_chi FROM rapchieu WHERE id = ?', [$id]);
     }
 
-    /** Rạp đang chọn trên site (session), mặc định rạp đầu tiên. */
+    /** Rạp đang chờn trên site (session), mặc định rạp đầu tiên. */
     public function resolveSelectedRap(Request $request): ?object
     {
         if (! $this->lichchieuUsesRapBranch()) {
@@ -151,26 +151,37 @@ class CinepassDataService
         ');
     }
 
+    /**
+     * Phim ?ang chi?u: n?u c� chi nh�nh (lichchieu.id_rap) � l?y theo l?ch/su?t t?i r?p (kh�ng ph? thu?c date_phat_hanh).
+     * Ng??c l?i � theo ng�y ph�t h�nh ?� qua (h�nh vi c?).
+     */
     public function nowShowingMovies(?int $rapId = null): array
     {
-        $branch = '';
-        $bindings = [];
-        if ($this->lichchieuUsesRapBranch() && $rapId !== null && $rapId > 0) {
-            $branch = ' AND EXISTS (
-                SELECT 1 FROM lichchieu lx
-                WHERE lx.id_phim = p.id AND lx.id_rap = ? AND DATE(lx.ngay_chieu) >= CURDATE()
-            ) ';
-            $bindings[] = $rapId;
-        }
-
-        return DB::select('
+        $cols = '
             SELECT p.id, p.tieu_de, p.daodien, p.dienvien, p.img, p.mo_ta, p.date_phat_hanh, p.thoi_luong_phim,
                    loaiphim.name, p.quoc_gia, p.gia_han_tuoi
             FROM phim p
             INNER JOIN loaiphim ON loaiphim.id = p.id_loai
-            WHERE p.date_phat_hanh < CURDATE() '.$branch.'
+        ';
+
+        if ($this->lichchieuUsesRapBranch() && $rapId !== null && $rapId > 0) {
+            return DB::select($cols.'
+                WHERE EXISTS (
+                    SELECT 1 FROM lichchieu lx
+                    WHERE lx.id_phim = p.id AND lx.id_rap = ? AND DATE(lx.ngay_chieu) >= CURDATE()
+                )
+                ORDER BY p.id DESC
+            ', [$rapId]);
+        }
+
+        return DB::select($cols.'
+            WHERE p.date_phat_hanh < CURDATE()
+               OR EXISTS (
+                    SELECT 1 FROM lichchieu lx
+                    WHERE lx.id_phim = p.id AND DATE(lx.ngay_chieu) >= CURDATE()
+                )
             ORDER BY p.id DESC
-        ', $bindings);
+        ');
     }
 
     public function countAllMovies(?int $rapId = null): int
@@ -311,7 +322,7 @@ class CinepassDataService
     }
 
     /**
-     * Ghế không được chọn: map mã ghế (VD A01) => 'paid' | 'held'.
+     * Ghế không được chờn: map mã ghế (VD A01) => 'paid' | 'held'.
      * paid: đã thanh toán / đã dùng (1, 2). held: chờ thanh toán — đang giữ bởi người khác (0).
      *
      * @return array<string, 'paid'|'held'>
@@ -529,7 +540,7 @@ class CinepassDataService
         return $map[$configValue] ?? $configValue;
     }
 
-    /** Trả về seat_rows với giá thực (đã ánh xạ từ DB). Dùng cho view chọn ghế. */
+    /** Trả vờ seat_rows với giá thực (đã ánh xạ từ DB). Dùng cho view chờn ghế. */
     public function seatRowsWithPrices(): array
     {
         $rows = config('cinepass.seat_rows', []);
@@ -550,7 +561,7 @@ class CinepassDataService
         return $out;
     }
 
-    /** @return list<object> Combos hiển thị ở trang đặt vé; đọc từ DB nếu có, fallback config. */
+    /** @return list<object> Combos hiển thị ở trang đặt vé; đờc từ DB nếu có, fallback config. */
     public function activeCombos(): array
     {
         if (Schema::hasTable('combo')) {

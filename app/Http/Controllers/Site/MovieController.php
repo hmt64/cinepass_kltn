@@ -47,15 +47,16 @@ class MovieController extends Controller
         $rapId = $rap !== null ? (int) $rap->id : null;
 
         return view('site.movies.list', [
-            'title' => 'Phim đang chiếu',
+            'title' => 'Phim ?ang chi?u',
             'movies' => $this->data->nowShowingMovies($rapId),
+            'selectedRap' => $rap,
         ]);
     }
 
     public function comingSoon(): View
     {
         return view('site.movies.list', [
-            'title' => 'Phim sắp chiếu',
+            'title' => 'Phim s?p chi?u',
             'movies' => $this->data->comingSoonMovies(),
         ]);
     }
