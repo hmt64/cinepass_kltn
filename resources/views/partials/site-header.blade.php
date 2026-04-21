@@ -98,18 +98,6 @@
         gap: 8px;
         font-size: 15px;
     }
-    .btn-combo {
-        background-color: #7c3aed;
-        color: #fff;
-        padding: 10px 16px;
-        border-radius: 6px;
-        font-weight: 700;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 15px;
-    }
     .cp-header-rap-form {
         margin: 0;
         display: flex;
@@ -271,14 +259,13 @@
             </a>
 
             <div class="header-right-group">
-                <a href="{{ route('movies.now-showing') }}" class="btn-ticket">🎫 ĐẶT VÉ NGAY</a>
-                <a href="#" class="btn-combo">🍿 ĐẶT BẮP NƯỚC</a>
+                <a href="{{ route('movies.now-showing') }}" class="btn-ticket" title="Phim đang chiếu tại rạp đang chờn">🎫 ĝặt vé ngay</a>
 
                 @if(count($headerRaps ?? []) > 1)
                     <form class="cp-header-rap-form" method="post" action="{{ route('cinema.select') }}">
                         @csrf
                         <label for="header_rap_id">Rạp</label>
-                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="Chọn chi nhánh">
+                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="Chờn chi nhánh">
                             @foreach($headerRaps as $r)
                                 <option value="{{ $r->id }}" @selected(isset($selectedRap) && (int) $selectedRap->id === (int) $r->id)>{{ $r->name }}</option>
                             @endforeach
@@ -299,7 +286,7 @@
                     @if($user)
                         <a href="{{ route('account.login') }}" class="user-login">👤 {{ $user['name'] ?? 'Khách' }}</a>
                     @else
-                        <a href="{{ route('account.login') }}" class="user-login">👤 Đăng nhập</a>
+                        <a href="{{ route('account.login') }}" class="user-login">👤 ĝăng nhập</a>
                     @endif
                 </div>
 
@@ -324,7 +311,7 @@
                     <span class="sub-nav-toggle plus"></span>
                     <a href="{{ route('movies.index', ['page' => 1]) }}">Phim</a>
                     <ul>
-                        <li><a href="{{ route('movies.now-showing') }}">Tất cả Phim</a></li>
+                        <li><a href="{{ route('movies.now-showing') }}">Phim ?ang chi?u</a></li>
                     </ul>
                 </li>
                 <li>
