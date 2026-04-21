@@ -152,8 +152,8 @@ class CinepassDataService
     }
 
     /**
-     * Phim ?ang chi?u: n?u c� chi nh�nh (lichchieu.id_rap) � l?y theo l?ch/su?t t?i r?p (kh�ng ph? thu?c date_phat_hanh).
-     * Ng??c l?i � theo ng�y ph�t h�nh ?� qua (h�nh vi c?).
+     * Phim đang chiếu: nếu có chi nhánh (lichchieu.id_rap) — lấy theo lịch/suất tại rạp (không phụ thuộc date_phat_hanh).
+     * Ngược lại — theo ngày phát hành đã qua (hành vi cũ).
      */
     public function nowShowingMovies(?int $rapId = null): array
     {
