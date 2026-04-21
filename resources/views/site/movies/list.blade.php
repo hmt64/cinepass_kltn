@@ -19,9 +19,9 @@
                     </a>
                 @empty
                     <p class="cp-empty">
-                        Ch?a c� phim ph� h?p.
+                        Chưa có phim phù hợp.
                         @if(isset($selectedRap) && $selectedRap)
-                            Th? ??i <a href="{{ route('pages.cinemas') }}" style="color:#facc15;">chi nh�nh r?p</a> ho?c th�m l?ch chi?u trong admin.
+                            Thử đổi <a href="{{ route('pages.cinemas') }}" style="color:#facc15;">chi nhánh rạp</a> hoặc thêm lịch chiếu trong admin.
                         @endif
                     </p>
                 @endforelse

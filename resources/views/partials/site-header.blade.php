@@ -245,8 +245,8 @@
 
 <header class="header-wrapper">
     <div class="header-top-banner">
-        <span>{{ __('site.header_banner') }}</span>
-        <a href="#" class="btn-open">{{ __('site.header_open') }}</a>
+        <span>Tải ứng dụng Cinestar Cinemas. Tra cứu lịch chiếu và đặt vé siêu nhanh</span>
+        <a href="#" class="btn-open">Mở</a>
     </div>
 
     <div class="container">
@@ -256,34 +256,34 @@
             </a>
 
             <div class="header-right-group">
-                <a href="{{ route('movies.now-showing') }}" class="btn-ticket" title="{{ __('site.header_book_title') }}">{{ __('site.header_book_now') }}</a>
+                <a href="{{ route('movies.now-showing') }}" class="btn-ticket" title="Phim đang chiếu tại rạp đang chọn">Đặt vé ngay</a>
 
                 @if(count($headerRaps ?? []) > 1)
                     <form class="cp-header-rap-form" method="post" action="{{ route('cinema.select') }}">
                         @csrf
-                        <label for="header_rap_id">{{ __('site.header_rap') }}</label>
-                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="{{ __('site.header_rap_select_title') }}">
+                        <label for="header_rap_id">Rạp</label>
+                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="Chọn chi nhánh">
                             @foreach($headerRaps as $r)
                                 <option value="{{ $r->id }}" @selected(isset($selectedRap) && (int) $selectedRap->id === (int) $r->id)>{{ $r->name }}</option>
                             @endforeach
                         </select>
                     </form>
                 @elseif(count($headerRaps ?? []) === 1)
-                    <span class="cp-header-rap-pill" title="{{ __('site.header_branch') }}">{{ $headerRaps[0]->name }}</span>
+                    <span class="cp-header-rap-pill" title="Chi nhánh">{{ $headerRaps[0]->name }}</span>
                 @endif
 
                 <div class="search-box-wrap">
                     <form action="{{ route('movies.index') }}" method="get" style="margin:0;">
-                        <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __('site.header_search_ph') }}">
+                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Tìm phim, rạp">
                         <i class="fa fa-search"></i>
                     </form>
                 </div>
 
                 <div class="control-panel">
                     @if($user)
-                        <a href="{{ route('account.login') }}" class="user-login">{{ $user['name'] ?? __('site.header_guest') }}</a>
+                        <a href="{{ route('account.login') }}" class="user-login">{{ $user['name'] ?? 'Khách' }}</a>
                     @else
-                        <a href="{{ route('account.login') }}" class="user-login">{{ __('site.header_login') }}</a>
+                        <a href="{{ route('account.login') }}" class="user-login">Đăng nhập</a>
                     @endif
                 </div>
 
@@ -296,33 +296,33 @@
         <nav id="navigation-box">
             <a href="#" id="navigation-toggle">
                 <span class="menu-icon">
-                    <span class="icon-toggle" role="button" aria-label="{{ __('site.header_menu_aria') }}">
+                    <span class="icon-toggle" role="button" aria-label="Mở menu">
                         <span class="lines"></span>
                     </span>
                 </span>
             </a>
 
             <ul id="navigation">
-                <li><a href="{{ route('home') }}">{{ __('site.nav_home') }}</a></li>
+                <li><a href="{{ route('home') }}">Trang chủ</a></li>
                 <li>
                     <span class="sub-nav-toggle plus"></span>
-                    <a href="{{ route('movies.index', ['page' => 1]) }}">{{ __('site.nav_movies') }}</a>
+                    <a href="{{ route('movies.index', ['page' => 1]) }}">Phim</a>
                     <ul>
-                        <li><a href="{{ route('movies.now-showing') }}">{{ __('site.nav_now_showing') }}</a></li>
+                        <li><a href="{{ route('movies.now-showing') }}">Phim đang chiếu</a></li>
                     </ul>
                 </li>
                 <li>
                     <span class="sub-nav-toggle plus"></span>
-                    <a href="#">{{ __('site.nav_genres') }}</a>
+                    <a href="#">Thể loại</a>
                     <ul>
                         @foreach(($navGenres ?? []) as $loaip)
                             <li><a href="{{ route('movies.by-genre', ['genre' => $loaip->id]) }}">{{ $loaip->name }}</a></li>
                         @endforeach
                     </ul>
                 </li>
-                <li><a href="{{ route('pages.cinemas') }}">{{ __('site.nav_cinemas') }}</a></li>
-                <li><a href="{{ route('pages.contact') }}">{{ __('site.nav_contact') }}</a></li>
-                <li><a href="{{ route('pages.news') }}">{{ __('site.nav_news') }}</a></li>
+                <li><a href="{{ route('pages.cinemas') }}">Rạp chiếu</a></li>
+                <li><a href="{{ route('pages.contact') }}">Liên hệ</a></li>
+                <li><a href="{{ route('pages.news') }}">Tin tức</a></li>
             </ul>
         </nav>
     </div>
