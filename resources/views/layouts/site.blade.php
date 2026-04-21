@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta content="telephone=no" name="format-detection">
-    <title>@yield('title', 'CinePass') — Trang bán vé số 1 Việt Nam</title>
+    <title>@yield('title', 'CinePass'){{ __('site.layout_title_suffix') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,100,700">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:800italic">
 
@@ -28,7 +28,7 @@
     </script>
     @stack('styles')
     <style>
-        /* Trang site: nền full width (override login-ui2 body #f7f8f9 → viền trắng hai bên) */
+        /* Trang site: nờn full width (override login-ui2 body #f7f8f9 → viờn trắng hai bên) */
         html,
         body {
             background-color: #0f172a !important;

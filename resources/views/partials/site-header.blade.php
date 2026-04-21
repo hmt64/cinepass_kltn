@@ -3,7 +3,7 @@
 @endphp
 
 <style>
-    /* Giu bo cuc header, ghi de gozha-nav / style3860 */
+    /* Header layout overrides (gozha-nav / style3860) */
     .header-wrapper {
         background-color: #0f172a;
         color: #fff;
@@ -34,7 +34,6 @@
         padding: 0 15px;
         position: relative;
     }
-    /* Logo trong flex, khong absolute */
     .header-wrapper .logo {
         position: static !important;
         top: auto !important;
@@ -246,8 +245,8 @@
 
 <header class="header-wrapper">
     <div class="header-top-banner">
-        <span>T?i ?ng d?ng Cinestar Cinemas. Tra c?u l?ch chi?u và ??t vé siêu nhanh</span>
-        <a href="#" class="btn-open">M?</a>
+        <span>{{ __('site.header_banner') }}</span>
+        <a href="#" class="btn-open">{{ __('site.header_open') }}</a>
     </div>
 
     <div class="container">
@@ -257,34 +256,34 @@
             </a>
 
             <div class="header-right-group">
-                <a href="{{ route('movies.now-showing') }}" class="btn-ticket" title="Phim ?ang chi?u t?i r?p ?ang ch?n">??t vé ngay</a>
+                <a href="{{ route('movies.now-showing') }}" class="btn-ticket" title="{{ __('site.header_book_title') }}">{{ __('site.header_book_now') }}</a>
 
                 @if(count($headerRaps ?? []) > 1)
                     <form class="cp-header-rap-form" method="post" action="{{ route('cinema.select') }}">
                         @csrf
-                        <label for="header_rap_id">R?p</label>
-                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="Ch?n chi nhánh">
+                        <label for="header_rap_id">{{ __('site.header_rap') }}</label>
+                        <select name="rap_id" id="header_rap_id" onchange="this.form.submit()" title="{{ __('site.header_rap_select_title') }}">
                             @foreach($headerRaps as $r)
                                 <option value="{{ $r->id }}" @selected(isset($selectedRap) && (int) $selectedRap->id === (int) $r->id)>{{ $r->name }}</option>
                             @endforeach
                         </select>
                     </form>
                 @elseif(count($headerRaps ?? []) === 1)
-                    <span class="cp-header-rap-pill" title="Chi nhánh">{{ $headerRaps[0]->name }}</span>
+                    <span class="cp-header-rap-pill" title="{{ __('site.header_branch') }}">{{ $headerRaps[0]->name }}</span>
                 @endif
 
                 <div class="search-box-wrap">
                     <form action="{{ route('movies.index') }}" method="get" style="margin:0;">
-                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Tìm phim, r?p">
+                        <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __('site.header_search_ph') }}">
                         <i class="fa fa-search"></i>
                     </form>
                 </div>
 
                 <div class="control-panel">
                     @if($user)
-                        <a href="{{ route('account.login') }}" class="user-login">{{ $user['name'] ?? 'Khách' }}</a>
+                        <a href="{{ route('account.login') }}" class="user-login">{{ $user['name'] ?? __('site.header_guest') }}</a>
                     @else
-                        <a href="{{ route('account.login') }}" class="user-login">??ng nh?p</a>
+                        <a href="{{ route('account.login') }}" class="user-login">{{ __('site.header_login') }}</a>
                     @endif
                 </div>
 
@@ -297,33 +296,33 @@
         <nav id="navigation-box">
             <a href="#" id="navigation-toggle">
                 <span class="menu-icon">
-                    <span class="icon-toggle" role="button" aria-label="M? menu">
+                    <span class="icon-toggle" role="button" aria-label="{{ __('site.header_menu_aria') }}">
                         <span class="lines"></span>
                     </span>
                 </span>
             </a>
 
             <ul id="navigation">
-                <li><a href="{{ route('home') }}">Trang ch?</a></li>
+                <li><a href="{{ route('home') }}">{{ __('site.nav_home') }}</a></li>
                 <li>
                     <span class="sub-nav-toggle plus"></span>
-                    <a href="{{ route('movies.index', ['page' => 1]) }}">Phim</a>
+                    <a href="{{ route('movies.index', ['page' => 1]) }}">{{ __('site.nav_movies') }}</a>
                     <ul>
-                        <li><a href="{{ route('movies.now-showing') }}">Phim ?ang chi?u</a></li>
+                        <li><a href="{{ route('movies.now-showing') }}">{{ __('site.nav_now_showing') }}</a></li>
                     </ul>
                 </li>
                 <li>
                     <span class="sub-nav-toggle plus"></span>
-                    <a href="#">Th? lo?i</a>
+                    <a href="#">{{ __('site.nav_genres') }}</a>
                     <ul>
                         @foreach(($navGenres ?? []) as $loaip)
                             <li><a href="{{ route('movies.by-genre', ['genre' => $loaip->id]) }}">{{ $loaip->name }}</a></li>
                         @endforeach
                     </ul>
                 </li>
-                <li><a href="{{ route('pages.cinemas') }}">R?p chi?u</a></li>
-                <li><a href="{{ route('pages.contact') }}">Liên h?</a></li>
-                <li><a href="{{ route('pages.news') }}">Tin t?c</a></li>
+                <li><a href="{{ route('pages.cinemas') }}">{{ __('site.nav_cinemas') }}</a></li>
+                <li><a href="{{ route('pages.contact') }}">{{ __('site.nav_contact') }}</a></li>
+                <li><a href="{{ route('pages.news') }}">{{ __('site.nav_news') }}</a></li>
             </ul>
         </nav>
     </div>
