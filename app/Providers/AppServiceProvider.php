@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
-use App\Services\CinepassDataService;
+use App\Services\Site\MovieService;
+use App\Services\Site\RapService;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,12 +23,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $appUrl = (string) config('app.url');
+        if (
+            str_starts_with($appUrl, 'https://')
+            || filter_var(env('FORCE_HTTPS', false), FILTER_VALIDATE_BOOLEAN)
+        ) {
+            URL::forceScheme('https');
+        }
+
         View::composer('layouts.site', function ($view) {
             try {
-                $data = app(CinepassDataService::class);
-                $view->with('navGenres', $data->allGenres());
-                $view->with('headerRaps', $data->lichchieuUsesRapBranch() ? $data->allPublicRaps() : []);
-                $view->with('selectedRap', $data->lichchieuUsesRapBranch() ? $data->resolveSelectedRap(request()) : null);
+                $raps = app(RapService::class);
+                $movies = app(MovieService::class);
+                $view->with('navGenres', $movies->allGenres());
+                $view->with('headerRaps', $raps->lichchieuUsesRapBranch() ? $raps->allPublic() : []);
+                $view->with('selectedRap', $raps->lichchieuUsesRapBranch() ? $raps->resolveSelected(request()) : null);
             } catch (\Throwable) {
                 $view->with('navGenres', []);
                 $view->with('headerRaps', []);

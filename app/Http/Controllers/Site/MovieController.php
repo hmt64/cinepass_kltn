@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Services\CinepassDataService;
+use App\Services\Site\MovieService;
+use App\Services\Site\RapService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class MovieController extends Controller
 {
     public function __construct(
-        private CinepassDataService $data
+        private RapService $raps,
+        private MovieService $movies,
     ) {}
 
     public function index(Request $request): View
@@ -19,15 +21,15 @@ class MovieController extends Controller
         $keyword = (string) $request->input('q', '');
         $genreId = (int) $request->query('genre', 0);
         $perPage = 8;
-        $rap = $this->data->resolveSelectedRap($request);
+        $rap = $this->raps->resolveSelected($request);
         $rapId = $rap !== null ? (int) $rap->id : null;
 
         if ($keyword !== '' || $genreId > 0) {
-            $movies = $this->data->searchMovies($keyword, $genreId, $rapId);
+            $movies = $this->movies->search($keyword, $genreId, $rapId);
             $lastPage = 1;
         } else {
-            $total = $this->data->countAllMovies($rapId);
-            $movies = $this->data->paginatedMovies($page, $perPage, $rapId);
+            $total = $this->movies->countAll($rapId);
+            $movies = $this->movies->paginated($page, $perPage, $rapId);
             $lastPage = max(1, (int) ceil($total / $perPage));
         }
 
@@ -35,20 +37,21 @@ class MovieController extends Controller
             'movies' => $movies,
             'keyword' => $keyword,
             'genreId' => $genreId,
+            'genres' => $this->movies->allGenres(),
             'page' => $page,
             'lastPage' => $lastPage,
-            'genreName' => $genreId > 0 ? $this->data->genreName($genreId) : null,
+            'genreName' => $genreId > 0 ? $this->movies->genreName($genreId) : null,
         ]);
     }
 
     public function nowShowing(Request $request): View
     {
-        $rap = $this->data->resolveSelectedRap($request);
+        $rap = $this->raps->resolveSelected($request);
         $rapId = $rap !== null ? (int) $rap->id : null;
 
         return view('site.movies.list', [
             'title' => 'Phim đang chiếu',
-            'movies' => $this->data->nowShowingMovies($rapId),
+            'movies' => $this->movies->nowShowingMovies($rapId),
             'selectedRap' => $rap,
         ]);
     }
@@ -57,34 +60,36 @@ class MovieController extends Controller
     {
         return view('site.movies.list', [
             'title' => 'Phim sắp chiếu',
-            'movies' => $this->data->comingSoonMovies(),
+            'movies' => $this->movies->comingSoonMovies(),
         ]);
     }
 
     public function byGenre(Request $request, int $genre): View
     {
         $keyword = (string) $request->input('q', '');
-        $rap = $this->data->resolveSelectedRap($request);
+        $rap = $this->raps->resolveSelected($request);
         $rapId = $rap !== null ? (int) $rap->id : null;
 
         return view('site.movies.index', [
-            'movies' => $this->data->searchMovies($keyword, $genre, $rapId),
+            'movies' => $this->movies->search($keyword, $genre, $rapId),
             'keyword' => $keyword,
             'genreId' => $genre,
+            'genres' => $this->movies->allGenres(),
             'page' => 1,
-            'genreName' => $this->data->genreName($genre),
+            'lastPage' => 1,
+            'genreName' => $this->movies->genreName($genre),
         ]);
     }
 
     public function show(Request $request, int $movie): View
     {
-        $row = $this->data->movie($movie);
+        $row = $this->movies->find($movie);
         abort_if($row === null, 404);
-        $rap = $this->data->resolveSelectedRap($request);
+        $rap = $this->raps->resolveSelected($request);
         $rapId = $rap !== null ? (int) $rap->id : null;
-        $canBook = ! $this->data->lichchieuUsesRapBranch()
+        $canBook = ! $this->raps->lichchieuUsesRapBranch()
             || $rapId === null
-            || $this->data->movieHasFutureScheduleAtRap($movie, $rapId);
+            || $this->movies->movieHasFutureScheduleAtRap($movie, $rapId);
 
         return view('site.movies.show', [
             'movie' => $row,

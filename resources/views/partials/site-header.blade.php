@@ -7,7 +7,7 @@
     .header-wrapper {
         background-color: #0f172a;
         color: #fff;
-        font-family: Arial, sans-serif;
+        font-family: "Be Vietnam Pro", "Roboto", "Segoe UI", Tahoma, sans-serif;
     }
     .header-top-banner {
         background-color: #e5e7eb;
@@ -89,12 +89,19 @@
         color: #000;
         padding: 10px 16px;
         border-radius: 6px;
+        font-family: "Be Vietnam Pro", "Roboto", "Segoe UI", Tahoma, sans-serif;
         font-weight: 700;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 8px;
         font-size: 15px;
+        letter-spacing: 0.02em;
+        -webkit-font-smoothing: antialiased;
+    }
+    .btn-ticket i {
+        font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", FontAwesome;
+        font-weight: 900;
     }
     .cp-header-rap-form {
         margin: 0;
@@ -245,8 +252,7 @@
 
 <header class="header-wrapper">
     <div class="header-top-banner">
-        <span>Tải ứng dụng Cinestar Cinemas. Tra cứu lịch chiếu và đặt vé siêu nhanh</span>
-        <a href="#" class="btn-open">Mở</a>
+        <span>Đây là website của sinh viên IUH - Khóa Luận Tốt Nghiệp</span>
     </div>
 
     <div class="container">

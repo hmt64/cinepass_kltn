@@ -24,14 +24,27 @@
             .b-2d { background: #ffb700; color: #000; padding: 3px 8px; border-radius: 4px 0 0 4px; font-size: 14px; }
             .b-age { background: #e50914; color: #fff; padding: 3px 8px; border-radius: 0 4px 4px 0; font-size: 14px; }
             .movie-info-overlay {
-                position: absolute; inset: 0; padding: 30px 20px; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
+                position: absolute; inset: 0; padding: 16px 14px 14px; display: flex; flex-direction: column;
+                justify-content: flex-end; align-items: stretch; overflow: hidden;
                 background: rgba(0,0,0,0.4); opacity: 0; visibility: hidden; transition: all 0.4s ease; z-index: 10;
             }
             .movie-card-item:hover .movie-info-overlay { opacity: 1; visibility: visible; }
-            .movie-info-overlay h3 { font-family: Oswald, sans-serif; font-size: 20px; color: #fff; text-transform: uppercase; margin-bottom: 20px; width: 100%; border-bottom: 1px solid rgba(255,183,0,0.6); padding-bottom: 10px; text-align: left; }
-            .info-detail-row { display: flex; align-items: center; margin-bottom: 15px; font-size: 16px; color: #f3f4f6; width: 100%; }
-            .info-detail-row i { width: 30px; color: #ffb700; font-size: 18px; }
-            .btn-buy-now-custom { margin-top: auto; width: 100%; background: #ffb700; color: #000; text-align: center; padding: 10px 0; text-decoration: none !important; font-weight: 700; text-transform: uppercase; border-radius: 5px; font-size: 15px; }
+            .movie-overlay-body { flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; display: flex; flex-direction: column; }
+            .movie-info-overlay h3 {
+                font-family: Oswald, sans-serif; font-size: 16px; line-height: 1.22; color: #fff; text-transform: uppercase;
+                margin: 0 0 10px; width: 100%; border-bottom: 1px solid rgba(255,183,0,0.6); padding-bottom: 8px; text-align: left;
+                display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;
+            }
+            .movie-overlay-meta { flex: 0 0 auto; min-height: 0; overflow: hidden; }
+            .info-detail-row { display: flex; align-items: center; margin-bottom: 8px; font-size: 14px; color: #f3f4f6; width: 100%; }
+            .info-detail-row:last-child { margin-bottom: 0; }
+            .info-detail-row i { width: 26px; flex-shrink: 0; color: #ffb700; font-size: 16px; }
+            .info-detail-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .btn-buy-now-custom {
+                flex: 0 0 auto; margin-top: 10px; width: 100%; background: #ffb700; color: #000; text-align: center;
+                padding: 10px 0; text-decoration: none !important; font-weight: 700; text-transform: uppercase;
+                border-radius: 5px; font-size: 14px;
+            }
             .upcoming-section { background: #111827; padding: 60px 0; position: relative; }
             .slider-box { overflow: hidden; margin: 0 60px; }
             .slider-row { display: flex; transition: transform 0.5s ease; }
@@ -80,8 +93,13 @@
             @media (max-width: 768px) {
                 .slider-item { flex: 0 0 50%; max-width: 50%; }
                 .movie-card-item { width: 170px; height: 260px; }
+                .movie-info-overlay { padding: 12px 10px 10px; }
+                .movie-info-overlay h3 { font-size: 13px; -webkit-line-clamp: 2; margin-bottom: 8px; padding-bottom: 6px; }
+                .info-detail-row { font-size: 12px; margin-bottom: 5px; }
+                .btn-buy-now-custom { font-size: 12px; padding: 8px 0; margin-top: 8px; }
                 .release-text,
                 .title-bottom { max-width: 170px; }
+                .title-bottom { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
             }
         </style>
 
@@ -104,12 +122,16 @@
                         </div>
                         <img src="{{ $hinh }}" alt="{{ $ten_phim }}">
                         <div class="movie-info-overlay">
-                            <h3>{{ $ten_phim }}</h3>
-                            <div class="info-detail-row"><i class="fa-solid fa-tags"></i><span>{{ $theloai }}</span></div>
-                            <div class="info-detail-row"><i class="fa-solid fa-clock"></i><span>{{ $phut }} Phút</span></div>
-                            <div class="info-detail-row"><i class="fa-solid fa-earth-americas"></i><span>{{ $quocgia }}</span></div>
-                            <div class="info-detail-row"><i class="fa-solid fa-closed-captioning"></i><span>Phụ Đề</span></div>
-                            <a href="{{ $linkp }}" class="btn-buy-now-custom">Mua Vé Ngay</a>
+                            <div class="movie-overlay-body">
+                                <h3 title="{{ $ten_phim }}">{{ $ten_phim }}</h3>
+                                <div class="movie-overlay-meta">
+                                    <div class="info-detail-row"><i class="fa-solid fa-tags"></i><span>{{ $theloai }}</span></div>
+                                    <div class="info-detail-row"><i class="fa-solid fa-clock"></i><span>{{ $phut }} Phút</span></div>
+                                    <div class="info-detail-row"><i class="fa-solid fa-earth-americas"></i><span>{{ $quocgia }}</span></div>
+                                    <div class="info-detail-row"><i class="fa-solid fa-closed-captioning"></i><span>Phụ Đề</span></div>
+                                </div>
+                            </div>
+                            <a href="{{ $linkp }}" class="btn-buy-now-custom" onclick="event.stopPropagation();">Mua Vé Ngay</a>
                         </div>
                     </div>
                 @endforeach
@@ -133,8 +155,10 @@
                             <div class="movie-card-item" onclick="location.href='{{ $linkp }}'">
                                 <img src="{{ $hinh }}" alt="{{ $ten_phim_sc }}">
                                 <div class="movie-info-overlay">
-                                    <h3>{{ $ten_phim_sc }}</h3>
-                                    <a href="{{ $linkp }}" class="btn-buy-now-custom">Xem Chi Tiết</a>
+                                    <div class="movie-overlay-body">
+                                        <h3 title="{{ $ten_phim_sc }}">{{ $ten_phim_sc }}</h3>
+                                    </div>
+                                    <a href="{{ $linkp }}" class="btn-buy-now-custom" onclick="event.stopPropagation();">Xem Chi Tiết</a>
                                 </div>
                             </div>
                             <div class="release-text">Khởi chiếu: {{ $date }}</div>

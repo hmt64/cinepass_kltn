@@ -16,7 +16,12 @@
             </div>
             <div>
                 <label for="loai">Tên thể loại</label>
-                <input id="loai" type="text" name="loai" value="{{ $filters['loai'] ?? '' }}" placeholder="Tên loại">
+                <select id="loai" name="loai">
+                    <option value="">— Chọn —</option>
+                    @foreach($genres as $g)
+                        <option value="{{ $g->name }}" @selected(($filters['loai'] ?? '') === $g->name)>{{ $g->name }}</option>
+                    @endforeach
+                </select>
             </div>
             <div>
                 <button type="submit" class="btn btn-secondary">Lọc</button>

@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CinePass — Flow chatbot: «Cuối tuần này có phim gì hay?»</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --accent: #facc15;
+            --accent2: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --ok: #4ade80;
+            --warn: #fb923c;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+            font-size: 15px;
+        }
+        header {
+            padding: 2rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 60%);
+        }
+        header h1 { margin: 0 0 0.35rem; font-size: 1.5rem; color: var(--accent); }
+        header p { margin: 0; color: var(--muted); max-width: 720px; }
+        main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+        main.wide-seq { max-width: 100%; padding: 1.5rem 2rem; }
+        section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 1.35rem;
+            margin-bottom: 1.25rem;
+        }
+        section h2 {
+            margin: 0 0 1rem;
+            font-size: 1.1rem;
+            color: var(--accent2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.6rem;
+            height: 1.6rem;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #0f172a;
+            font-size: 0.8rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .flow-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            margin: 1rem 0;
+        }
+        .flow-box {
+            padding: 0.45rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            font-size: 0.85rem;
+        }
+        .flow-box strong { color: var(--accent); }
+        .arrow { color: var(--muted); font-size: 1.2rem; }
+        pre {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            margin: 0.75rem 0 0;
+        }
+        code { font-family: Consolas, "Cascadia Code", monospace; color: #e2e8f0; }
+        .file { color: var(--ok); }
+        .method { color: var(--warn); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin-top: 0.75rem;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.65rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        th { background: #0f172a; color: var(--accent); }
+        ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+        li { margin-bottom: 0.35rem; }
+        .mermaid-wrap {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 1.5rem 1rem 2rem;
+            margin-top: 1rem;
+            overflow-x: auto;
+            border: 2px solid #cbd5e1;
+        }
+        .mermaid-wrap .mermaid {
+            display: flex;
+            justify-content: center;
+            min-width: 100%;
+        }
+        .mermaid-wrap svg {
+            min-width: 920px;
+            height: auto !important;
+            max-width: none !important;
+        }
+        /* Sơ đồ dọc — đọc rõ, không phụ thuộc Mermaid */
+        .seq-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-top: 1.25rem;
+            font-size: 1.05rem;
+        }
+        .seq-step {
+            display: grid;
+            grid-template-columns: 3.5rem 1fr;
+            gap: 1rem 1.25rem;
+            align-items: start;
+            padding: 1.1rem 1.25rem;
+            background: #0f172a;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            position: relative;
+        }
+        .seq-step:not(:last-child)::after {
+            content: "▼";
+            position: absolute;
+            left: 1.65rem;
+            bottom: -1.35rem;
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-weight: bold;
+            z-index: 1;
+        }
+        .seq-step + .seq-step { margin-top: 1.75rem; }
+        .seq-step__num {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 12px;
+            background: var(--accent);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .seq-step__who {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--accent2);
+            margin: 0 0 0.35rem;
+        }
+        .seq-step__action {
+            font-size: 1.05rem;
+            color: var(--text);
+            margin: 0;
+            line-height: 1.5;
+        }
+        .seq-step__action em {
+            color: var(--accent);
+            font-style: normal;
+            font-weight: 600;
+        }
+        .seq-step__file {
+            display: inline-block;
+            margin-top: 0.5rem;
+            padding: 0.35rem 0.65rem;
+            background: rgba(74, 222, 128, 0.12);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            border-radius: 6px;
+            font-size: 0.92rem;
+            color: var(--ok);
+            font-family: Consolas, monospace;
+        }
+        .seq-lane {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding: 0.85rem 1rem;
+            background: rgba(56, 189, 248, 0.08);
+            border-radius: 10px;
+            border: 1px dashed var(--accent2);
+        }
+        .seq-lane span {
+            padding: 0.4rem 0.85rem;
+            background: #1e293b;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        .seq-lane .lane-arrow { color: var(--accent); font-size: 1.25rem; padding: 0 0.15rem; }
+        .seq-toggle {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+        .seq-toggle button {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--accent2);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .seq-toggle button:hover { background: #334155; }
+        #mermaid-panel { display: none; margin-top: 1rem; }
+        #mermaid-panel.is-open { display: block; }
+        .flow-branch {
+            margin: 1rem 0;
+            padding: 1rem 1.15rem;
+            background: #0f172a;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            line-height: 1.55;
+        }
+        .flow-branch h3 {
+            margin: 0 0 0.75rem;
+            font-size: 1.05rem;
+            color: var(--accent);
+        }
+        .flow-branch ol { margin: 0.5rem 0 0; padding-left: 1.35rem; }
+        .flow-branch li { margin-bottom: 0.5rem; }
+        .badge-api {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-left: 0.35rem;
+        }
+        .badge-api--yes { background: rgba(251, 146, 60, 0.25); color: #fdba74; border: 1px solid #ea580c; }
+        .badge-api--no { background: rgba(74, 222, 128, 0.15); color: #86efac; border: 1px solid #22c55e; }
+        .badge-api--opt { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid #0284c7; }
+        .decision {
+            margin: 0.75rem 0;
+            padding: 0.85rem 1rem;
+            border-left: 4px solid var(--accent2);
+            background: rgba(56, 189, 248, 0.06);
+            font-size: 0.98rem;
+        }
+        .decision strong { color: var(--accent2); }
+        .note {
+            border-left: 3px solid var(--accent);
+            padding: 0.65rem 0.9rem;
+            background: rgba(250, 204, 21, 0.08);
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+        }
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+<header>
+    <h1>Flow chatbot CinePass</h1>
+    <p>Câu hỏi mẫu: <strong>«Cuối tuần này có phim gì hay?»</strong> — từ widget → API → Controller → ChatbotService → JSON → hiển thị thẻ phim.</p>
+</header>
+
+<main>
+
+<section class="seq-section">
+    <h2><span class="step-num">0</span> Tổng quan — luồng xử lý (sequence)</h2>
+
+    <div class="seq-lane" aria-label="Các thành phần">
+        <span>👤 Người dùng</span>
+        <span class="lane-arrow">→</span>
+        <span>Widget JS</span>
+        <span class="lane-arrow">→</span>
+        <span>POST /api/chat</span>
+        <span class="lane-arrow">→</span>
+        <span>ChatbotController</span>
+        <span class="lane-arrow">→</span>
+        <span>ChatbotService</span>
+        <span class="lane-arrow">→</span>
+        <span>MySQL</span>
+    </div>
+
+    <div class="seq-visual">
+        <div class="seq-step">
+            <div class="seq-step__num">1</div>
+            <div>
+                <p class="seq-step__who">👤 Người dùng → Widget</p>
+                <p class="seq-step__action">Gõ và gửi: <em>«Cuối tuần này có phim gì hay?»</em></p>
+                <span class="seq-step__file">chatbot-widget.blade.php</span>
+            </div>
+        </div>
+        <div class="seq-step">
+            <div class="seq-step__num">2</div>
+            <div>
+                <p class="seq-step__who">Widget (trình duyệt)</p>
+                <p class="seq-step__action"><em>sendText()</em> hiện tin user → <em>sendRequest()</em> gọi API</p>
+                <p class="seq-step__action">Body JSON: <code style="color:#fbbf24">{ message, session_id }</code></p>
+            </div>
+        </div>
+        <div class="seq-step">
+            <div class="seq-step__num">3</div>
+            <div>
+                <p class="seq-step__who">POST /api/chat → Controller</p>
+                <p class="seq-step__action">Laravel route <em>chatbot.chat</em> → <em>ChatbotController::chat()</em></p>
+                <span class="seq-step__file">routes/api.php · ChatbotController.php</span>
+            </div>
+        </div>
+        <div class="seq-step">
+            <div class="seq-step__num">4</div>
+            <div>
+                <p class="seq-step__who">ChatbotService</p>
+                <p class="seq-step__action"><em>handle()</em> → load memory → <em>supervisor()</em> (phân loại intent) → <em>router()</em> → <em>agentMoviesToday()</em></p>
+                <p class="seq-step__action">Intent: <em>movies_today</em> · Khung: <em>cuối tuần → hết Chủ nhật</em></p>
+                <span class="seq-step__file">ChatbotService.php</span>
+            </div>
+        </div>
+        <div class="seq-step">
+            <div class="seq-step__num">5</div>
+            <div>
+                <p class="seq-step__who">ChatbotService → MySQL</p>
+                <p class="seq-step__action">SQL: <em>queryDistinctMoviesForBrowse</em> — lọc <code>lichchieu</code> + <code>khung_gio_chieu</code> theo ngày</p>
+            </div>
+        </div>
+        <div class="seq-step">
+            <div class="seq-step__num">6</div>
+            <div>
+                <p class="seq-step__who">MySQL → Service → Controller</p>
+                <p class="seq-step__action">Trả danh sách phim → <em>buildResponse()</em> → JSON: <em>response</em>, <em>movie_cards</em>, <em>quick_replies</em></p>
+            </div>
+        </div>
+        <div class="seq-step">
+            <div class="seq-step__num">7</div>
+            <div>
+                <p class="seq-step__who">Widget → Người dùng</p>
+                <p class="seq-step__action"><em>addMsg('bot')</em> bubble chữ + <em>appendMovieCards()</em> thẻ phim + chip gợi ý</p>
+            </div>
+        </div>
+    </div>
+
+    <p class="seq-toggle">
+        <button type="button" id="btn-toggle-mermaid" aria-expanded="false">▶ Xem thêm sơ đồ Mermaid (sequence diagram)</button>
+    </p>
+    <div id="mermaid-panel">
+        <div class="mermaid-wrap">
+            <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    participant U as Người dùng
+    participant W as Widget
+    participant API as API /api/chat
+    participant C as Controller
+    participant S as Service
+    participant DB as MySQL
+
+    U->>+W: Gửi câu hỏi
+    W->>W: addMsg + sendRequest
+    W->>+API: POST JSON
+    API->>+C: chat()
+    C->>+S: handle()
+    S->>S: supervisor + router
+    S->>DB: query phim theo lịch
+    DB-->>S: rows
+    S-->>-C: response + cards
+    C-->>-API: JsonResponse
+    API-->>-W: JSON
+    W->>W: hiển thị UI
+    W-->>-U: text + thẻ phim
+            </pre>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2><span class="step-num">1</span> Frontend — nhập câu hỏi & tạo request</h2>
+    <p><span class="file">resources/views/partials/chatbot-widget.blade.php</span> (include trong <span class="file">layouts/site.blade.php</span>)</p>
+    <div class="flow-row">
+        <span class="flow-box">#chatbot-input</span>
+        <span class="arrow">→</span>
+        <span class="flow-box"><strong>send()</strong> / Enter</span>
+        <span class="arrow">→</span>
+        <span class="flow-box"><strong>sendText(q)</strong></span>
+        <span class="arrow">→</span>
+        <span class="flow-box"><strong>sendRequest(q)</strong></span>
+    </div>
+    <ul>
+        <li><code>sendText</code>: hiển thị tin user trong <code>#chatbot-messages</code>, gọi <code>sendRequest</code>.</li>
+        <li><code>sid()</code>: lấy / tạo <code>session_id</code> trong <code>localStorage</code> (key <code>chatbot_session_id</code>).</li>
+        <li><code>CHAT_API</code>: URL từ Blade — <code>url('/api/chat')</code> hoặc <code>secure_url</code> nếu HTTPS.</li>
+    </ul>
+    <p><strong>HTTP request gửi đi:</strong></p>
+    <pre><code>POST /api/chat
+Content-Type: application/json
+Accept: application/json
+X-Requested-With: XMLHttpRequest
+credentials: same-origin
+
+{
+  "message": "Cuối tuần này có phim gì hay ?",
+  "session_id": "sabc123...xyz"
+}</code></pre>
+    <pre><code>// JavaScript (rút gọn)
+var r = await fetch(CHAT_API, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest'
+  },
+  credentials: 'same-origin',
+  body: JSON.stringify({ message: q, session_id: sid() })
+});
+var j = await r.json();</code></pre>
+</section>
+
+<section>
+    <h2><span class="step-num">2</span> Routing — API nhận request</h2>
+    <p><span class="file">bootstrap/app.php</span> đăng ký <span class="file">routes/api.php</span> → prefix mặc định <code>/api</code>.</p>
+    <pre><code>// routes/api.php
+Route::post('/chat', [ChatbotController::class, 'chat'])->name('chatbot.chat');</code></pre>
+    <p>URL đầy đủ: <code>https://your-domain/api/chat</code> (local: <code>http://localhost/.../public/api/chat</code> tùy cấu hình).</p>
+</section>
+
+<section>
+    <h2><span class="step-num">3</span> Controller — parse input & gọi service</h2>
+    <p><span class="file">app/Http/Controllers/Api/ChatbotController.php</span> → <span class="method">chat()</span></p>
+    <table>
+        <tr><th>Input</th><th>Nguồn</th></tr>
+        <tr><td><code>message</code></td><td><code>$request->input('message')</code></td></tr>
+        <tr><td><code>session_id</code></td><td>Body hoặc fallback <code>session()->getId()</code> / <code>anon_...</code></td></tr>
+        <tr><td><code>user_id</code></td><td>Tùy chọn (khách chưa đăng nhập thường null)</td></tr>
+    </table>
+    <pre><code>$result = $this->chatbot->handle($message, $sessionId, $userId);
+
+return response()->json(array_merge($result, [
+    'session_id' => $sessionId,
+    'intent'     => $result['supervisor']['intent'] ?? '',
+    'slots'      => $result['supervisor']['slots'] ?? [],
+]));</code></pre>
+    <p>Lỗi 500: trả <code>{ "mode": "error", "response": "Hệ thống tạm thời bận..." }</code>.</p>
+</section>
+
+<section>
+    <h2><span class="step-num">4</span> ChatbotService::handle — pipeline chính</h2>
+    <p><span class="file">app/Services/ChatbotService.php</span></p>
+    <div class="flow-row">
+        <span class="flow-box">loadMemory</span>
+        <span class="arrow">→</span>
+        <span class="flow-box"><strong>supervisor()</strong></span>
+        <span class="arrow">→</span>
+        <span class="flow-box"><strong>router()</strong></span>
+        <span class="arrow">→</span>
+        <span class="flow-box">updateConversationState</span>
+        <span class="arrow">→</span>
+        <span class="flow-box"><strong>responseMerger()</strong></span>
+        <span class="arrow">→</span>
+        <span class="flow-box">buildResponse</span>
+    </div>
+</section>
+
+<section>
+    <h2><span class="step-num">5</span> Supervisor — phân loại câu hỏi (rule + LLM)</h2>
+    <p><span class="method">supervisor($message, $memory)</span> — <span class="file">ChatbotService.php</span></p>
+
+    <div class="flow-branch">
+        <h3>5.1 Có gọi LLM API không?</h3>
+        <p><strong>Có thể có</strong> — nhánh LLM chỉ chạy khi đủ điều kiện. Nhánh rule <strong>luôn chạy</strong> (không HTTP).</p>
+        <table>
+            <tr><th>Điều kiện</th><th>Kết quả</th></tr>
+            <tr>
+                <td><code>LLM_API_KEY</code> hoặc <code>OPENAI_API_KEY</code> trong <code>.env</code> rỗng</td>
+                <td><span class="badge-api badge-api--no">Không gọi API</span> — chỉ dùng rule</td>
+            </tr>
+            <tr>
+                <td>Circuit breaker mở (≥ 3 lỗi LLM liên tiếp, nghỉ 60 giây)</td>
+                <td><span class="badge-api badge-api--no">Không gọi API</span></td>
+            </tr>
+            <tr>
+                <td>Có API key + circuit đóng</td>
+                <td><span class="badge-api badge-api--yes">Gọi API</span> <code>POST {LLM_BASE_URL}/chat/completions</code></td>
+            </tr>
+        </table>
+        <p>Model mặc định: <code>LLM_MODEL</code> hoặc <code>gpt-4o-mini</code>. Timeout: <strong>4 giây</strong>, retry tối đa <strong>2 lần</strong>.</p>
+    </div>
+
+    <div class="flow-branch">
+        <h3>5.2 Flow phụ — supervisor()</h3>
+        <ol>
+            <li><strong>ruleBasedClassifier()</strong> <span class="badge-api badge-api--no">local</span>
+                <ul>
+                    <li><code>normalizeVi</code>, <code>extractDateText</code>, <code>applyTemporalSlots</code>, regex intent…</li>
+                    <li>Trả <code>intent</code>, <code>intents[]</code>, <code>slots</code>, <code>classifier: "rule-based"</code></li>
+                </ul>
+            </li>
+            <li><strong>llmClassifier()</strong> <span class="badge-api badge-api--opt">HTTP tùy chọn</span>
+                <ul>
+                    <li>Gửi prompt JSON classifier + context (<code>pending_intent</code>, <code>last_movie</code>)</li>
+                    <li><code>callLlm()</code> → parse JSON → <code>classifier: "llm"</code></li>
+                    <li>Lỗi / JSON sai → <code>null</code></li>
+                </ul>
+            </li>
+            <li><strong>Gộp kết quả</strong>
+                <ul>
+                    <li>LLM hợp lệ → <code>mergeSupervisorWithRules($llm, $rule)</code> (ưu tiên slot rule nếu LLM trống; sửa intent khi LLM nhầm <code>general_qa</code>)</li>
+                    <li>LLM null → trả <strong>nguyên rule</strong></li>
+                </ul>
+            </li>
+        </ol>
+        <pre><code>supervisor(message, memory)
+    │
+    ├─► rule = ruleBasedClassifier()     // luôn chạy, không API
+    │
+    ├─► llm = llmClassifier()            // có thể POST chat/completions
+    │       ├─ không key / circuit open → null
+    │       └─ callLlm(prompt) → JSON intent + slots
+    │
+    └─► llm hợp lệ ? mergeSupervisorWithRules(llm, rule) : rule</code></pre>
+    </div>
+
+    <div class="flow-branch">
+        <h3>5.3 Ví dụ câu «Cuối tuần này có phim gì hay?» — nhánh rule</h3>
+        <table>
+            <tr><th>Bước rule</th><th>Kết quả</th></tr>
+            <tr><td><code>applyTemporalSlots()</code></td><td><code>range_mode = weekend_to_sunday</code></td></tr>
+            <tr><td><code>extractDateText()</code></td><td><code>date_text = cuoi tuan nay</code></td></tr>
+            <tr><td>«phim gì hay»</td><td><code>advisory = 1</code></td></tr>
+            <tr><td><code>isMoviesBrowseQuery()</code></td><td>intent <code>movies_today</code></td></tr>
+            <tr><td>Ưu tiên</td><td><code>movies_today</code> trước <code>recommend_movie</code></td></tr>
+        </table>
+        <div class="decision">
+            <strong>Khi không có API key:</strong> hệ thống vẫn trả lời đúng nhờ rule — intent <code>movies_today</code>, không cần LLM.
+        </div>
+        <div class="decision">
+            <strong>Khi có API key:</strong> LLM có thể gợi ý <code>recommend_movie</code>, nhưng merge vẫn giữ <code>movies_today</code> làm primary nếu rule đã nhận «có phim gì» + mốc thời gian.
+        </div>
+        <pre><code>// Supervisor output (thường gặp)
+{
+  "intent": "movies_today",
+  "intents": ["movies_today", "recommend_movie", ...],
+  "classifier": "rule-based" hoặc "llm",
+  "slots": {
+    "date_text": "cuoi tuan nay",
+    "range_mode": "weekend_to_sunday",
+    "advisory": "1",
+    "movie_title": ""
+  }
+}</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2><span class="step-num">6</span> Router — agent xử lý logic</h2>
+    <p><span class="method">router()</span> gọi <span class="method">agentMoviesToday($slots)</span>:</p>
+    <ol>
+        <li><code>resolveBrowseWindow($slots)</code> — với <code>weekend_to_sunday</code>:
+            <ul>
+                <li><code>start_date</code> = hôm nay</li>
+                <li><code>end_date</code> = hết Chủ nhật tuần hiện tại</li>
+                <li><code>label</code> ≈ «từ bây giờ đến hết Chủ nhật (dd/mm/yyyy)»</li>
+                <li><code>filter_from_now</code> = true (bỏ suất đã qua giờ hôm nay)</li>
+            </ul>
+        </li>
+        <li><code>queryDistinctMoviesForBrowse($window, $genre, $cinema)</code> — SQL JOIN <code>lichchieu</code>, <code>khung_gio_chieu</code>, <code>phim</code>, <code>rapchieu</code>, lọc ngày trong khoảng.</li>
+        <li>Nếu không có phim → UI <code>empty_schedule</code> + <code>quick_replies</code>.</li>
+        <li>Có phim → text «Có N phim có suất trong «khung»…» + <code>items</code> (tối đa 24 phim).</li>
+    </ol>
+    <pre><code>// SQL logic (khái niệm)
+SELECT DISTINCT p.id, p.tieu_de AS title, l.name AS genre, ...
+FROM lichchieu lc
+INNER JOIN khung_gio_chieu kgc ON ...
+INNER JOIN phim p ON ...
+WHERE DATE(lc.ngay_chieu) BETWEEN :start AND :end
+  AND (ngày > hôm nay OR (hôm nay AND giờ >= now))
+ORDER BY p.tieu_de LIMIT 24</code></pre>
+</section>
+
+<section>
+    <h2><span class="step-num">7</span> Response merger & buildResponse</h2>
+    <p>Sau <code>router()</code> đã có <code>routerOutput['movies_today']['text']</code> (text cứng từ DB). Hai bước tiếp theo chỉ xử lý <strong>lời thoại</strong> và <strong>đóng gói JSON</strong>.</p>
+
+    <div class="flow-branch">
+        <h3>7.1 responseMerger() — có gọi LLM không?</h3>
+        <p><span class="method">responseMerger($supervisor, $routerOutput, $memory)</span></p>
+        <ol>
+            <li>Lấy <code>primaryIntent</code> = <code>supervisor['intent']</code> (vd. <code>movies_today</code>).</li>
+            <li><code>deterministicText</code> = <code>routerOutput[primaryIntent]['text']</code> — do agent viết sẵn (SQL + template).</li>
+            <li>Nếu intent <code>age_rating</code> → trả luôn text deterministic, <strong>không</strong> gọi LLM rewrite.</li>
+            <li>Ngược lại → <code>llmRewriteResponse($deterministicText, …)</code> <span class="badge-api badge-api--opt">HTTP tùy chọn</span>
+                <ul>
+                    <li>Giống classifier: cần API key, circuit breaker đóng</li>
+                    <li>Thành công → <code>mode: "ai-assisted"</code>, text được LLM viết lại có dấu, tự nhiên hơn</li>
+                    <li>Thất bại → <code>mode: "deterministic"</code>, giữ nguyên text agent</li>
+                </ul>
+            </li>
+        </ol>
+        <pre><code>responseMerger(supervisor, routerOutput, memory)
+    │
+    ├─► primaryIntent = supervisor['intent']     // movies_today
+    ├─► deterministicText = routerOutput[primary]['text']
+    │
+    ├─► age_rating ? ──yes──► return { text, mode: deterministic }
+    │
+    └─► llmRewriteResponse(deterministicText)     // POST chat/completions
+            ├─ null (no key / lỗi) → { text: deterministicText, mode: deterministic }
+            └─ có text → { text: enhanced, mode: ai-assisted }</code></pre>
+        <div class="decision">
+            <strong>Prompt rewrite</strong> (câu «cuối tuần… phim hay», <code>advisory=1</code>): LLM được yêu cầu viết lại tiếng Việt có dấu, giữ nguyên tên phim / số liệu / URL — <em>không</em> thêm phim mới ngoài danh sách agent.
+        </div>
+        <div class="decision">
+            <strong>Prompt rewrite</strong> (intent thường): «Rewrite… Keep every fact, number, date, link URL exactly the same».
+        </div>
+    </div>
+
+    <div class="flow-branch">
+        <h3>7.2 buildResponse() — không gọi LLM</h3>
+        <p><span class="method">buildResponse($text, $mode, $supervisor, $routerOutput, $memory)</span> <span class="badge-api badge-api--no">local</span></p>
+        <p>Chỉ ghép dữ liệu đã có thành JSON trả widget:</p>
+        <ol>
+            <li><code>response</code> ← text từ <code>responseMerger</code></li>
+            <li><code>mode</code> ← <code>deterministic</code> hoặc <code>ai-assisted</code></li>
+            <li><code>movie_cards</code> ← <code>buildMovieCardsPayload()</code> (poster, link đặt vé từ <code>items</code> agent)</li>
+            <li><code>quick_replies</code> ← từ agent hoặc mặc định theo intent</li>
+            <li><code>ui</code> ← vd. <code>empty_schedule</code> nếu không có suất</li>
+            <li><code>supervisor</code>, <code>router</code>, <code>memory</code> (debug / client)</li>
+        </ol>
+        <pre><code>handle() cuối cùng:
+  reply = responseMerger(...)
+  return buildResponse(reply['text'], reply['mode'], supervisor, routerOutput, memory)</code></pre>
+    </div>
+
+    <div class="flow-branch">
+        <h3>7.3 Tóm tắt: 2 lần gọi LLM trong một lượt chat</h3>
+        <table>
+            <tr><th>Lần</th><th>Hàm</th><th>Mục đích</th><th>Bắt buộc?</th></tr>
+            <tr><td>1</td><td><code>llmClassifier</code></td><td>Phân loại intent + slots (JSON)</td><td>Không — fallback rule</td></tr>
+            <tr><td>2</td><td><code>llmRewriteResponse</code></td><td>Viết lại câu trả lời (plain text)</td><td>Không — giữ text agent</td></tr>
+        </table>
+        <p>Logic nghiệp vụ (SQL, danh sách phim, thẻ) <strong>không</strong> phụ thuộc LLM — LLM chỉ hỗ trợ hiểu câu hỏi và làm mượt câu trả lời.</p>
+    </div>
+
+    <pre><code>// JSON trả về (ví dụ khi có phim)
+{
+  "mode": "deterministic" hoặc "ai-assisted",
+  "response": "Có 5 phim có suất trong «từ bây giờ đến hết Chủ nhật (24/05/2026)».\nChọn phim trên thẻ bên dưới...",
+  "movie_cards": [
+    {
+      "id": 12,
+      "title": "Tên phim",
+      "genre": "Hành động",
+      "duration": 120,
+      "poster_url": "https://.../site/imgavt/xxx.jpg",
+      "detail_url": "https://.../movies/12",
+      "booking_url": "https://.../booking/movies/12/schedule",
+      "badge": "Đang chiếu"
+    }
+  ],
+  "quick_replies": ["Tối nay còn suất nào", "Ngày mai có phim gì", "Cuối tuần có phim gì"],
+  "ui": null,
+  "session_id": "s...",
+  "intent": "movies_today",
+  "slots": { ... }
+}</code></pre>
+</section>
+
+<section>
+    <h2><span class="step-num">8</span> Frontend — hiển thị kết quả</h2>
+    <p>Sau <code>await r.json()</code>:</p>
+    <div class="flow-row">
+        <span class="flow-box"><strong>addMsg('bot', j.response)</strong></span>
+        <span class="arrow">→</span>
+        <span class="flow-box">bubble + chip <code>quick_replies</code></span>
+        <span class="arrow">→</span>
+        <span class="flow-box"><strong>appendMovieCards(j.movie_cards)</strong></span>
+    </div>
+    <ul>
+        <li>Text: chia theo dòng, class <code>chatbot-reply-bubble</code> (font ~10px).</li>
+        <li>Thẻ phim: poster, tên, nút «Chi tiết» / «Đặt vé» — user không cần link suất trong bubble.</li>
+        <li><code>histAppend</code>: lưu localStorage tối đa 30 tin.</li>
+        <li><code>showSuggestions()</code>: hiện lại chip gợi ý cố định phía dưới panel.</li>
+    </ul>
+    <div class="note">
+        Nếu <code>movie_cards</code> rỗng và <code>ui.type === 'empty_schedule'</code> → card vàng «Chưa có suất trong khung này» + chip đổi khung giờ.
+    </div>
+</section>
+
+<section>
+    <h2>File liên quan (checklist)</h2>
+    <table>
+        <tr><th>Lớp</th><th>File</th></tr>
+        <tr><td>UI widget</td><td><code>resources/views/partials/chatbot-widget.blade.php</code></td></tr>
+        <tr><td>Layout</td><td><code>resources/views/layouts/site.blade.php</code> (@include widget)</td></tr>
+        <tr><td>Route</td><td><code>routes/api.php</code></td></tr>
+        <tr><td>Controller</td><td><code>app/Http/Controllers/Api/ChatbotController.php</code></td></tr>
+        <tr><td>Logic</td><td><code>app/Services/ChatbotService.php</code></td></tr>
+        <tr><td>Cấu hình intent</td><td><code>config/chatbot_capabilities.php</code></td></tr>
+    </table>
+</section>
+
+</main>
+
+<footer>
+    CinePass — tài liệu flow chatbot · mở file này trực tiếp trong trình duyệt
+</footer>
+
+<script>
+    mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        securityLevel: 'loose',
+        themeVariables: {
+            fontSize: '17px',
+            fontFamily: 'Segoe UI, sans-serif',
+            primaryTextColor: '#0f172a',
+            lineColor: '#334155',
+            actorBorder: '#0284c7',
+            actorBkg: '#e0f2fe',
+            actorTextColor: '#0c4a6e',
+            signalColor: '#0f172a',
+            signalTextColor: '#0f172a',
+            labelBoxBkgColor: '#fef9c3',
+            labelBoxBorderColor: '#ca8a04',
+            labelTextColor: '#713f12',
+            noteBkgColor: '#f1f5f9',
+            noteTextColor: '#0f172a'
+        },
+        sequence: {
+            diagramMarginX: 40,
+            diagramMarginY: 24,
+            actorMargin: 100,
+            width: 200,
+            height: 72,
+            boxMargin: 14,
+            boxTextMargin: 10,
+            noteMargin: 14,
+            messageMargin: 48,
+            mirrorActors: false,
+            useMaxWidth: false
+        }
+    });
+
+    var mermaidRendered = false;
+    var btnMermaid = document.getElementById('btn-toggle-mermaid');
+    var panelMermaid = document.getElementById('mermaid-panel');
+    if (btnMermaid && panelMermaid) {
+        btnMermaid.addEventListener('click', function () {
+            var open = panelMermaid.classList.toggle('is-open');
+            btnMermaid.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btnMermaid.textContent = open ? '▼ Ẩn sơ đồ Mermaid' : '▶ Xem thêm sơ đồ Mermaid (sequence diagram)';
+            if (open && !mermaidRendered) {
+                mermaid.run({ querySelector: '#mermaid-panel .mermaid' }).then(function () {
+                    mermaidRendered = true;
+                    var svg = panelMermaid.querySelector('svg');
+                    if (svg) {
+                        svg.style.minWidth = '920px';
+                        svg.style.fontSize = '16px';
+                    }
+                });
+            }
+        });
+    }
+</script>
+</body>
+</html>

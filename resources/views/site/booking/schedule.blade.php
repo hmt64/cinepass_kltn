@@ -13,6 +13,9 @@
             <div class="cp-film-pill">
                 <strong>Phim:</strong> <span style="color:#facc15;">{{ $movie->tieu_de }}</span>
             </div>
+            @if(session('booking_login_ok'))
+                <p class="cp-hint" style="font-style:normal;color:#86efac;margin-top:8px;">Đăng nhập thành công. Vui lòng chọn suất chiếu để tiếp tục.</p>
+            @endif
 
             @php
                 $daysVn = ['Monday'=>'Thứ Hai','Tuesday'=>'Thứ Ba','Wednesday'=>'Thứ Tư','Thursday'=>'Thứ Năm','Friday'=>'Thứ Sáu','Saturday'=>'Thứ Bảy','Sunday'=>'Chủ Nhật'];

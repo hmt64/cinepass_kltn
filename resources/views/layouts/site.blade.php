@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta content="telephone=no" name="format-detection">
     <title>@yield('title', 'CinePass') — Trang bán vé số 1 Việt Nam</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,100,700">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:800italic">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Roboto:ital,wght@0,400;0,500;0,600;0,700;0,800&family=Oswald:wght@500;600;700&display=swap">
 
     <link rel="stylesheet" href="{{ asset('site/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('site/login-ui2/login-ui2/css/style.css') }}">
@@ -16,7 +17,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('site/rs-plugin/css/settings.css') }}" media="screen" />
     <link rel="stylesheet" href="{{ asset('site/css/style3860.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('site/css/dv.css') }}">
-    <link rel="stylesheet" href="{{ asset('site/css/cinepass-pages.css') }}?v=16">
+    <link rel="stylesheet" href="{{ asset('site/css/cinepass-pages.css') }}?v=20">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     <script src="{{ asset('site/js/external/modernizr.custom.js') }}"></script>
@@ -56,6 +57,25 @@
         .footer-wrapper .login-edition {
             font-size: 0.98rem !important;
         }
+        /* Tiếng Việt: không dùng Oswald (thiếu glyph → chữ lệch) */
+        .site-main,
+        .site-main .cp-movie-detail,
+        .site-main .cp-movie-detail h1,
+        .site-main .cp-movie-detail h2,
+        .site-main .cp-movie-detail h3,
+        .site-main .cp-movie-detail p,
+        .site-main .cp-movie-detail strong,
+        .site-main .cp-movie-detail .cp-section-title,
+        .site-main .cp-movie-detail .cp-movie-title-xl,
+        .site-main .cp-movie-detail .cp-meta-row,
+        .site-main .cp-movie-detail .cp-prose,
+        .site-main .cp-movie-detail a.cp-btn-book {
+            font-family: "Be Vietnam Pro", "Roboto", "Segoe UI", Tahoma, sans-serif !important;
+        }
+        .site-main .cp-movie-detail a.cp-btn-book i {
+            font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", FontAwesome !important;
+            font-weight: 900;
+        }
     </style>
 </head>
 <body>
@@ -75,6 +95,7 @@
         <select id="select-sort" tabindex="-1"><option value="">—</option></select>
     </div>
 
+    @include('partials.chatbot-widget')
     @include('partials.site-scripts')
     @stack('scripts')
 </body>

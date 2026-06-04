@@ -1,7 +1,12 @@
 /**
  * CinePass — giao diện trang nội dung (Laravel), tải sau dv.css
  */
-@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;600;700&display=swap");
+body,
+.cp-page,
+.cp-movie-detail,
+.cp-detail-main {
+    font-family: "Be Vietnam Pro", "Roboto", "Segoe UI", Tahoma, sans-serif;
+}
 
 :root {
     --cp-bg: #0f172a;
@@ -361,11 +366,12 @@ html {
 }
 
 .cp-section-title {
-    font-family: Oswald, sans-serif;
+    font-family: "Be Vietnam Pro", "Roboto", "Segoe UI", Tahoma, sans-serif;
+    font-weight: 700;
     color: var(--cp-accent);
     font-size: 1.5rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.03em;
     border-bottom: 2px solid var(--cp-border);
     padding-bottom: 0.5rem;
     margin: 2.25rem 0 1.25rem;
@@ -406,20 +412,24 @@ html {
 }
 
 .cp-movie-title-xl {
-    font-family: Oswald, sans-serif;
+    font-family: "Be Vietnam Pro", "Roboto", "Segoe UI", Tahoma, sans-serif;
+    font-weight: 700;
     font-size: clamp(1.4rem, 3vw, 2rem);
     text-transform: uppercase;
     margin: 0 0 1rem;
-    line-height: 1.15;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
 }
 
 .cp-meta-row {
+    font-family: inherit;
     font-size: 1.05rem;
     margin-bottom: 0.65rem;
     color: #e2e8f0;
 }
 
 .cp-meta-row strong {
+    font-family: inherit;
     color: var(--cp-accent);
     font-weight: 600;
     margin-right: 0.35rem;
@@ -446,11 +456,12 @@ html {
     border-radius: 999px;
     background: var(--cp-accent);
     color: var(--cp-accent-text) !important;
-    font-weight: 800;
+    font-family: "Be Vietnam Pro", "Roboto", "Segoe UI", Tahoma, sans-serif;
+    font-weight: 700;
     text-transform: uppercase;
     text-decoration: none !important;
     font-size: 0.95rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     box-shadow: 0 6px 20px rgba(250, 204, 21, 0.35);
     transition: transform 0.15s, background 0.15s;
 }
@@ -1895,7 +1906,9 @@ a.cp-contact-tile:hover {
 
 .cp-auth-login .auth-submit.cp-auth-login__submit:hover,
 .cp-auth-login input.auth-submit:hover {
-    box-shadow: 0 6px 24px rgba(250, 204, 21, 0.45);
+    background: linear-gradient(180deg, #ffe033 0%, #d97706 100%) !important;
+    color: #0f172a !important;
+    box-shadow: 0 6px 24px rgba(250, 204, 21, 0.45) !important;
     transform: translateY(-1px);
 }
 
@@ -1999,4 +2012,42 @@ a.cp-contact-tile:hover {
 .cp-auth-login__register:focus-visible {
     outline: 2px solid #facc15;
     outline-offset: 2px;
+}
+
+/* ── Back-to-top & AI button alignment ──────────────────────────── */
+/* Căn right cùng AI button (18px), tăng z-index vượt chatbot */
+.top-scroll {
+    right: 18px !important;
+    bottom: 20px !important;
+    width: 44px !important;
+    height: 44px !important;
+    z-index: 10010 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,.35) !important;
+}
+/* Thay background bằng màu solid + icon từ SVG */
+.top-scroll a {
+    background-color: rgba(76, 65, 69, 0.85) !important;
+    background-image: url("../images/components/arrow.svg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: 22px 22px !important;
+    display: block !important;
+    height: 44px !important;
+    border-radius: 50% !important;
+    transition: background-color 0.2s ease !important;
+}
+.top-scroll a:hover {
+    background-color: rgba(254, 80, 90, 0.9) !important;
+    background-image: url("../images/components/arrow.svg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: 22px 22px !important;
+}
+
+/* AI chatbot toggle — đặt phía trên back-to-top (20 + 44 + 10 = 74px) */
+#chatbot-float {
+    bottom: 74px !important;
+    right: 18px !important;
 }

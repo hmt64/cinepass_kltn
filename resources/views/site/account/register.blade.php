@@ -52,7 +52,7 @@
 
                         <label class="cp-auth-login__label" for="reg-phone">Số điện thoại</label>
 
-                        <input id="reg-phone" class="auth-form-input cp-auth-login__input" type="text" name="phone" placeholder="09xx xxx xxx" value="{{ old('phone') }}" required autocomplete="tel">
+                        <input id="reg-phone" class="auth-form-input cp-auth-login__input" type="tel" name="phone" placeholder="09xx xxx xxx" value="{{ old('phone') }}" required autocomplete="tel" maxlength="20" inputmode="numeric">
 
 
 

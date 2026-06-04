@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminDataService;
+use App\Services\Admin\ComboService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,13 +12,13 @@ use Illuminate\View\View;
 class AdminComboController extends Controller
 {
     public function __construct(
-        private AdminDataService $admin
+        private ComboService $combos
     ) {}
 
     public function index(): View
     {
         return view('admin.combos.index', [
-            'combos' => $this->admin->combos(),
+            'combos' => $this->combos->all(),
         ]);
     }
 
@@ -44,11 +44,11 @@ class AdminComboController extends Controller
         if ($slug === '') {
             $slug = 'combo_'.now()->format('YmdHis');
         }
-        if ($this->admin->comboSlugTaken($slug)) {
+        if ($this->combos->slugTaken($slug)) {
             return redirect()->back()->withInput()->withErrors(['slug' => 'Slug đã tồn tại, chọn slug khác.']);
         }
 
-        $this->admin->insertCombo(
+        $this->combos->create(
             $slug,
             trim($data['ten']),
             isset($data['mo_ta']) ? trim((string) $data['mo_ta']) : null,
@@ -61,7 +61,7 @@ class AdminComboController extends Controller
 
     public function edit(int $combo): View
     {
-        $row = $this->admin->combo($combo);
+        $row = $this->combos->find($combo);
         abort_if($row === null, 404);
 
         return view('admin.combos.edit', ['combo' => $row]);
@@ -69,7 +69,7 @@ class AdminComboController extends Controller
 
     public function update(Request $request, int $combo): RedirectResponse
     {
-        $row = $this->admin->combo($combo);
+        $row = $this->combos->find($combo);
         abort_if($row === null, 404);
 
         $data = $request->validate([
@@ -81,11 +81,11 @@ class AdminComboController extends Controller
         ]);
 
         $slug = trim($data['slug']);
-        if ($this->admin->comboSlugTaken($slug, $combo)) {
+        if ($this->combos->slugTaken($slug, $combo)) {
             return redirect()->back()->withInput()->withErrors(['slug' => 'Slug đã tồn tại, chọn slug khác.']);
         }
 
-        $this->admin->updateCombo(
+        $this->combos->update(
             $combo,
             $slug,
             trim($data['ten']),
@@ -99,8 +99,8 @@ class AdminComboController extends Controller
 
     public function destroy(int $combo): RedirectResponse
     {
-        abort_if($this->admin->combo($combo) === null, 404);
-        $this->admin->deleteCombo($combo);
+        abort_if($this->combos->find($combo) === null, 404);
+        $this->combos->delete($combo);
 
         return redirect()->route('admin.combos.index')->with('ok', 'Đã xóa combo.');
     }

@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminDataService;
+use App\Services\Admin\RapService;
+use App\Services\Admin\RoomService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -12,20 +13,21 @@ use Illuminate\View\View;
 class AdminRoomController extends Controller
 {
     public function __construct(
-        private AdminDataService $admin
+        private RoomService $rooms,
+        private RapService $raps,
     ) {}
 
     public function index(): View
     {
         return view('admin.rooms.index', [
-            'rooms' => $this->admin->allRooms(),
+            'rooms' => $this->rooms->all(),
         ]);
     }
 
     public function create(): View
     {
         return view('admin.rooms.create', [
-            'raps' => $this->admin->allRaps(),
+            'raps' => $this->raps->all(),
             'hasRap' => Schema::hasTable('rapchieu') && Schema::hasColumn('phongchieu', 'id_rap'),
         ]);
     }
@@ -48,26 +50,26 @@ class AdminRoomController extends Controller
             }
         }
 
-        $this->admin->insertRoom(trim($data['name']), $idRap);
+        $this->rooms->create(trim($data['name']), $idRap);
 
         return redirect()->route('admin.rooms.index')->with('ok', 'Đã thêm phòng chiếu.');
     }
 
     public function edit(int $room): View
     {
-        $row = $this->admin->room($room);
+        $row = $this->rooms->find($room);
         abort_if($row === null, 404);
 
         return view('admin.rooms.edit', [
             'room' => $row,
-            'raps' => $this->admin->allRaps(),
+            'raps' => $this->raps->all(),
             'hasRap' => Schema::hasTable('rapchieu') && Schema::hasColumn('phongchieu', 'id_rap'),
         ]);
     }
 
     public function update(Request $request, int $room): RedirectResponse
     {
-        abort_if($this->admin->room($room) === null, 404);
+        abort_if($this->rooms->find($room) === null, 404);
 
         $rules = [
             'name' => ['required', 'string', 'max:190'],
@@ -82,20 +84,20 @@ class AdminRoomController extends Controller
             $idRap = (int) ($data['id_rap'] ?? 0);
         }
 
-        $this->admin->updateRoom($room, trim($data['name']), $idRap);
+        $this->rooms->update($room, trim($data['name']), $idRap);
 
         return redirect()->route('admin.rooms.index')->with('ok', 'Đã cập nhật phòng chiếu.');
     }
 
     public function destroy(int $room): RedirectResponse
     {
-        abort_if($this->admin->room($room) === null, 404);
+        abort_if($this->rooms->find($room) === null, 404);
 
-        if ($this->admin->countSlotsUsingRoom($room) > 0) {
+        if ($this->rooms->countSlotsUsingRoom($room) > 0) {
             return redirect()->route('admin.rooms.index')->withErrors(['del' => 'Không xóa được: phòng đang có suất chiếu.']);
         }
 
-        $this->admin->deleteRoom($room);
+        $this->rooms->delete($room);
 
         return redirect()->route('admin.rooms.index')->with('ok', 'Đã xóa phòng chiếu.');
     }

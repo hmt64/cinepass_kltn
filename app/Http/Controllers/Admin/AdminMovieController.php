@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminDataService;
+use App\Services\Admin\GenreService;
+use App\Services\Admin\MovieService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -13,7 +14,8 @@ use Throwable;
 class AdminMovieController extends Controller
 {
     public function __construct(
-        private AdminDataService $admin
+        private MovieService $movies,
+        private GenreService $genres,
     ) {}
 
     public function index(Request $request): View
@@ -22,10 +24,11 @@ class AdminMovieController extends Controller
         $loai = $request->string('loai')->toString();
 
         return view('admin.movies.index', [
-            'movies' => $this->admin->adminMovieList(
+            'movies' => $this->movies->list(
                 $ten !== '' ? $ten : null,
                 $loai !== '' ? $loai : null
             ),
+            'genres' => $this->genres->all(),
             'filters' => ['ten' => $ten, 'loai' => $loai],
         ]);
     }
@@ -33,7 +36,7 @@ class AdminMovieController extends Controller
     public function create(): View
     {
         return view('admin.movies.create', [
-            'genres' => $this->admin->allGenres(),
+            'genres' => $this->genres->all(),
         ]);
     }
 
@@ -61,7 +64,7 @@ class AdminMovieController extends Controller
         }
         $file->move($dir, $name);
 
-        $this->admin->insertMovie(
+        $this->movies->create(
             trim($data['tieu_de']),
             trim($data['daodien']),
             trim($data['dienvien']),
@@ -80,18 +83,18 @@ class AdminMovieController extends Controller
 
     public function edit(int $movie): View
     {
-        $row = $this->admin->movieRow($movie);
+        $row = $this->movies->find($movie);
         abort_if($row === null, 404);
 
         return view('admin.movies.edit', [
             'movie' => $row,
-            'genres' => $this->admin->allGenres(),
+            'genres' => $this->genres->all(),
         ]);
     }
 
     public function update(Request $request, int $movie): RedirectResponse
     {
-        $row = $this->admin->movieRow($movie);
+        $row = $this->movies->find($movie);
         abort_if($row === null, 404);
 
         $data = $request->validate([
@@ -119,7 +122,7 @@ class AdminMovieController extends Controller
             $file->move($dir, $newImg);
         }
 
-        $this->admin->updateMovie(
+        $this->movies->update(
             $movie,
             trim($data['tieu_de']),
             trim($data['daodien']),
@@ -140,7 +143,7 @@ class AdminMovieController extends Controller
     public function destroy(int $movie): RedirectResponse
     {
         try {
-            $this->admin->deleteMovie($movie);
+            $this->movies->delete($movie);
         } catch (Throwable $e) {
             return redirect()->route('admin.movies.index')->withErrors(['del' => 'Không xóa được (có thể còn vé / lịch chiếu liên quan).']);
         }

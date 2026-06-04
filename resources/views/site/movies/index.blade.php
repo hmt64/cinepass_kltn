@@ -15,9 +15,15 @@
                 </h1>
             </header>
 
-            <form class="cp-toolbar" method="get" action="{{ $genreId > 0 ? route('movies.by-genre', ['genre' => $genreId]) : route('movies.index') }}">
+            <form class="cp-toolbar" method="get" action="{{ route('movies.index') }}">
                 <div class="cp-search-group">
                     <input type="text" name="q" value="{{ $keyword }}" placeholder="Tìm theo tên phim" class="cp-input movies-page-search" autocomplete="off">
+                    <select name="genre" class="cp-input">
+                        <option value="0">— Chọn thể loại —</option>
+                        @foreach($genres as $g)
+                            <option value="{{ $g->id }}" @selected((int) $genreId === (int) $g->id)>{{ $g->name }}</option>
+                        @endforeach
+                    </select>
                     <button type="submit" class="cp-btn cp-btn--primary">Tìm</button>
                 </div>
             </form>

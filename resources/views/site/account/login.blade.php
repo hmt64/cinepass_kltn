@@ -46,8 +46,11 @@
                         </header>
                         <form class="login-form cp-auth-login__form" method="post" action="{{ route('account.login.submit') }}">
                             @csrf
-                            @if($errors->any() || isset($thongbao) || isset($error))
+                            @if($errors->any() || isset($thongbao) || isset($error) || session('register_success'))
                                 <div class="cp-auth-login__alerts">
+                                    @if(session('register_success'))
+                                        <p class="cp-auth-login__notice cp-auth-login__notice--ok">{{ session('register_success') }}</p>
+                                    @endif
                                     @foreach($errors->all() as $message)
                                         <p class="cp-auth-login__err">{{ $message }}</p>
                                     @endforeach
@@ -63,6 +66,13 @@
                             <input id="login-user" type="text" class="auth-form-input cp-auth-login__input" name="user" placeholder="Tên đăng nhập" value="{{ old('user') }}" required autocomplete="username">
                             <label class="cp-auth-login__label" for="login-pass">Mật khẩu</label>
                             <input id="login-pass" type="password" class="auth-form-input cp-auth-login__input" name="pass" placeholder="••••••••" required autocomplete="current-password">
+                            <div style="display:flex;justify-content:flex-end;margin:8px 0 18px;">
+                                <a href="{{ route('account.forgot-password') }}"
+                                   style="font-size:13px;color:#94a3b8;text-decoration:none;line-height:1;"
+                                   onmouseover="this.style.color='#facc15'" onmouseout="this.style.color='#94a3b8'">
+                                    Quên mật khẩu?
+                                </a>
+                            </div>
                             <div class="footer-action cp-auth-login__actions">
                                 <input type="submit" value="Đăng nhập" class="auth-submit cp-auth-login__submit">
                                 <a href="{{ route('account.register') }}" class="auth-btn-direct cp-auth-login__register">Đăng ký</a>

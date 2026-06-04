@@ -3,19 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminDataService;
+use App\Services\Admin\DashboardService;
 use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
 {
     public function __construct(
-        private AdminDataService $admin
+        private DashboardService $dashboard
     ) {}
 
     public function index(): View
     {
         return view('admin.dashboard', [
-            'counts' => $this->admin->dashboardCounts(),
+            'counts' => $this->dashboard->counts(),
         ]);
     }
 }

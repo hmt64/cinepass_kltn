@@ -56,6 +56,8 @@ Route::post('/account/login', [AccountController::class, 'login'])->name('accoun
 Route::get('/account/register', [AccountController::class, 'registerForm'])->name('account.register');
 Route::post('/account/register', [AccountController::class, 'register'])->name('account.register.submit');
 Route::post('/account/logout', [AccountController::class, 'logout'])->name('account.logout');
+Route::get('/account/forgot-password', [AccountController::class, 'forgotPasswordForm'])->name('account.forgot-password');
+Route::post('/account/forgot-password', [AccountController::class, 'forgotPassword'])->name('account.forgot-password.submit');
 
 Route::middleware('customer')->group(function () {
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');

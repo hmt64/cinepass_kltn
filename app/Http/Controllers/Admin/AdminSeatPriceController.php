@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminDataService;
+use App\Services\Admin\SeatPriceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -11,19 +11,19 @@ use Illuminate\View\View;
 class AdminSeatPriceController extends Controller
 {
     public function __construct(
-        private AdminDataService $admin
+        private SeatPriceService $seatPrices
     ) {}
 
     public function index(): View
     {
         return view('admin.seat_prices.index', [
-            'tiers' => $this->admin->seatTiers(),
+            'tiers' => $this->seatPrices->all(),
         ]);
     }
 
     public function update(Request $request, int $tier): RedirectResponse
     {
-        $row = $this->admin->seatTier($tier);
+        $row = $this->seatPrices->find($tier);
         abort_if($row === null, 404);
 
         $data = $request->validate([
@@ -31,7 +31,7 @@ class AdminSeatPriceController extends Controller
             'gia' => ['required', 'integer', 'min:0', 'max:100000000'],
         ]);
 
-        $this->admin->updateSeatTier($tier, trim($data['ten']), (int) $data['gia']);
+        $this->seatPrices->update($tier, trim($data['ten']), (int) $data['gia']);
 
         return redirect()->route('admin.seat-prices.index')->with('ok', 'Đã cập nhật giá vé cho loại ghế.');
     }

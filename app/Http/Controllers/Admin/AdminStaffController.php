@@ -3,22 +3,21 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminDataService;
+use App\Services\Admin\StaffService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminStaffController extends Controller
 {
     public function __construct(
-        private AdminDataService $admin
+        private StaffService $staff
     ) {}
 
     public function index(): View
     {
         return view('admin.staff.index', [
-            'staff' => $this->admin->adminStaffList(),
+            'staff' => $this->staff->list(),
         ]);
     }
 
@@ -39,11 +38,11 @@ class AdminStaffController extends Controller
             'vai_tro' => ['required', 'integer', 'in:1,2'],
         ]);
 
-        if ($this->admin->taikhoanUserTaken($data['user'])) {
+        if ($this->staff->usernameTaken($data['user'])) {
             return redirect()->back()->withInput()->withErrors(['user' => 'Tên đăng nhập đã tồn tại.']);
         }
 
-        $this->admin->insertAdminStaff(
+        $this->staff->create(
             trim($data['name']),
             trim($data['user']),
             $data['pass'],
@@ -58,7 +57,7 @@ class AdminStaffController extends Controller
 
     public function edit(int $staff): View
     {
-        $row = $this->admin->adminStaffRow($staff);
+        $row = $this->staff->find($staff);
         abort_if($row === null, 404);
 
         return view('admin.staff.edit', ['staff' => $row]);
@@ -66,7 +65,7 @@ class AdminStaffController extends Controller
 
     public function update(Request $request, int $staff): RedirectResponse
     {
-        $row = $this->admin->adminStaffRow($staff);
+        $row = $this->staff->find($staff);
         abort_if($row === null, 404);
 
         $data = $request->validate([
@@ -79,7 +78,7 @@ class AdminStaffController extends Controller
             'vai_tro' => ['required', 'integer', 'in:1,2'],
         ]);
 
-        if ($this->admin->taikhoanUserTaken($data['user'], $staff)) {
+        if ($this->staff->usernameTaken($data['user'], $staff)) {
             return redirect()->back()->withInput()->withErrors(['user' => 'Tên đăng nhập đã tồn tại.']);
         }
 
@@ -91,7 +90,7 @@ class AdminStaffController extends Controller
         }
 
         if ((int) ($row->vai_tro ?? 0) === 1 && $newRole !== 1) {
-            $cnt = (int) DB::selectOne('SELECT COUNT(*) AS c FROM taikhoan WHERE vai_tro = 1')->c;
+            $cnt = $this->staff->countStaffRole();
             if ($cnt <= 1) {
                 return redirect()->back()->withInput()->withErrors(['vai_tro' => 'Phải còn ít nhất một tài khoản Quản trị viên (vai trò 1).']);
             }
@@ -99,7 +98,7 @@ class AdminStaffController extends Controller
 
         $pass = isset($data['pass']) && $data['pass'] !== '' ? $data['pass'] : null;
 
-        $this->admin->updateAdminStaff(
+        $this->staff->update(
             $staff,
             trim($data['name']),
             trim($data['user']),
@@ -111,7 +110,7 @@ class AdminStaffController extends Controller
         );
 
         if ($sessionId === $staff) {
-            $fresh = $this->admin->adminStaffRow($staff);
+            $fresh = $this->staff->find($staff);
             if ($fresh !== null) {
                 session(['admin' => json_decode(json_encode($fresh), true)]);
             }
@@ -122,7 +121,7 @@ class AdminStaffController extends Controller
 
     public function destroy(int $staff): RedirectResponse
     {
-        $row = $this->admin->adminStaffRow($staff);
+        $row = $this->staff->find($staff);
         abort_if($row === null, 404);
 
         $sessionId = (int) (session('admin')['id'] ?? 0);
@@ -131,13 +130,13 @@ class AdminStaffController extends Controller
         }
 
         if ((int) ($row->vai_tro ?? 0) === 1) {
-            $cnt = (int) DB::selectOne('SELECT COUNT(*) AS c FROM taikhoan WHERE vai_tro = 1')->c;
+            $cnt = $this->staff->countStaffRole();
             if ($cnt <= 1) {
                 return redirect()->route('admin.staff.index')->withErrors(['del' => 'Không xóa được: cần ít nhất một Quản trị viên.']);
             }
         }
 
-        $this->admin->deleteAdminStaff($staff);
+        $this->staff->delete($staff);
 
         return redirect()->route('admin.staff.index')->with('ok', 'Đã xóa tài khoản quản trị.');
     }

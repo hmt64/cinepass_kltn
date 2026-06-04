@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Mail\TicketPaidMail;
-use App\Services\CinepassDataService;
+use App\Services\Site\BookingService;
+use App\Services\Site\MovieService;
+use App\Services\Site\RapService;
 use App\Support\ShowtimeSlot;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,22 +16,24 @@ use Illuminate\View\View;
 class BookingController extends Controller
 {
     public function __construct(
-        private CinepassDataService $data
+        private RapService $raps,
+        private MovieService $movies,
+        private BookingService $booking,
     ) {}
 
     public function schedule(Request $request, int $movie): View
     {
-        $phim = $this->data->movie($movie);
+        $phim = $this->movies->find($movie);
         abort_if($phim === null, 404);
 
         if ((int) $request->query('rap_id', 0) > 0) {
-            $this->data->setSelectedRapId($request, (int) $request->query('rap_id'));
+            $this->raps->setSelectedId($request, (int) $request->query('rap_id'));
         }
-        $selectedRap = $this->data->resolveSelectedRap($request);
+        $selectedRap = $this->raps->resolveSelected($request);
         $rapId = $selectedRap !== null ? (int) $selectedRap->id : null;
 
         $today = now()->format('Y-m-d');
-        $allSchedules = $this->data->schedulesForMovie($movie, $rapId);
+        $allSchedules = $this->movies->schedulesForMovie($movie, $rapId);
         $schedules = array_values(array_filter(
             $allSchedules,
             static fn ($row) => substr((string) ($row->ngay_chieu ?? ''), 0, 10) >= $today
@@ -40,7 +44,7 @@ class BookingController extends Controller
         if ($scheduleId > 0 && ! in_array($scheduleId, $allowedIds, true)) {
             $scheduleId = 0;
         }
-        $timeSlots = $scheduleId > 0 ? $this->data->timeSlotsForSchedule($scheduleId) : [];
+        $timeSlots = $scheduleId > 0 ? $this->movies->timeSlotsForSchedule($scheduleId) : [];
 
         $timeSlots = array_values(array_filter($timeSlots, static function ($g) {
             if (ShowtimeSlot::hasStarted($g->ngay_chieu ?? '', $g->thoi_gian_chieu ?? '')) {
@@ -65,12 +69,12 @@ class BookingController extends Controller
         $slotId = (int) $request->query('slot_id');
         abort_if($scheduleId < 1 || $slotId < 1, 404);
 
-        $summary = $this->data->bookingSummary($movie, $scheduleId, $slotId);
+        $summary = $this->booking->bookingSummary($movie, $scheduleId, $slotId);
         abort_if($summary === null, 404);
 
         if (ShowtimeSlot::hasStarted($summary->ngay_chieu ?? '', $summary->thoi_gian_chieu ?? '')) {
             $back = ['movie' => $movie, 'schedule_id' => $scheduleId];
-            $rid = $this->data->resolveSelectedRap($request)?->id;
+            $rid = $this->raps->resolveSelected($request)?->id;
             if ($rid) {
                 $back['rap_id'] = (int) $rid;
             }
@@ -80,7 +84,7 @@ class BookingController extends Controller
                 ->withErrors(['booking' => 'Suất chiếu này đã qua giờ, vui lòng chọn suất khác.']);
         }
 
-        $seatStatuses = $this->data->seatHoldStatusByCode($slotId, $scheduleId, $movie);
+        $seatStatuses = $this->booking->seatHoldStatusByCode($slotId, $scheduleId, $movie);
         $locked = array_keys($seatStatuses);
 
         if ($request->isMethod('post')) {
@@ -99,7 +103,7 @@ class BookingController extends Controller
                 if ($seat === '' || in_array($seat, $locked, true)) {
                     return redirect()->back()->withErrors(['seats' => 'Ghế không hợp lệ hoặc đã được đặt.']);
                 }
-                $unit = $this->data->seatUnitPrice($seat);
+                $unit = $this->booking->seatUnitPrice($seat);
                 if ($unit === null) {
                     return redirect()->back()->withErrors(['seats' => 'Ghế không hợp lệ.']);
                 }
@@ -129,10 +133,10 @@ class BookingController extends Controller
         }
 
         return view('site.booking.seats', [
-            'movie' => $this->data->movie($movie),
+            'movie' => $this->movies->find($movie),
             'summary' => $summary,
             'seatStatuses' => $seatStatuses,
-            'seatRows' => $this->data->seatRowsWithPrices(),
+            'seatRows' => $this->booking->seatRowsWithPrices(),
         ]);
     }
 
@@ -143,7 +147,7 @@ class BookingController extends Controller
             return redirect()->route('home')->withErrors(['booking' => 'Phiên đặt vé đã hết hạn.']);
         }
 
-        $combos = $this->data->activeCombos();
+        $combos = $this->booking->activeCombos();
         $maxPer = (int) config('cinepass.combos_max_per_item', 10);
 
         if ($request->isMethod('post')) {
@@ -218,10 +222,10 @@ class BookingController extends Controller
         $price = (int) $flow['price'];
         $ghe = implode(',', $flow['seats']);
         $comboText = trim((string) ($flow['combo_text'] ?? ''));
-        $idHd = $this->data->createInvoice($ngayTt, $price);
+        $idHd = $this->booking->createInvoice($ngayTt, $price);
         $payMinutes = (int) config('cinepass.booking_payment_timeout_minutes', 4);
         $deadline = now()->addMinutes($payMinutes)->format('Y-m-d H:i:s');
-        $veId = $this->data->createTicket(
+        $veId = $this->booking->createTicket(
             $price,
             $ngayTt,
             $ghe,
@@ -257,13 +261,13 @@ class BookingController extends Controller
         }
 
         $veId = (int) $pay['ve_id'];
-        if ($this->data->cancelPendingTicketIfExpired($veId, $userId)) {
+        if ($this->booking->cancelPendingIfExpired($veId, $userId)) {
             $request->session()->forget('booking_payment');
 
             return redirect()->route('home')->withErrors(['booking' => 'Đơn đã hủy do quá thời gian thanh toán. Ghế đã được nhả lại.']);
         }
 
-        $ticket = $this->data->ticketDetail($veId);
+        $ticket = $this->booking->ticketDetail($veId);
         if ($ticket === null || (int) ($ticket->id_tk ?? 0) !== $userId || (int) ($ticket->trang_thai ?? -1) !== 0) {
             $request->session()->forget('booking_payment');
 
@@ -275,7 +279,7 @@ class BookingController extends Controller
         $qrData = 'CinePass|HD:'.$invoiceId.'|VE:'.$veId.'|'.((int) ($ticket->price ?? 0)).'VND';
         $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='.rawurlencode($qrData);
 
-        $deadline = $this->data->paymentDeadlineForTicket($ticket);
+        $deadline = $this->booking->paymentDeadlineForTicket($ticket);
 
         return view('site.booking.pay', [
             'ticket' => $ticket,
@@ -302,14 +306,14 @@ class BookingController extends Controller
         $veId = (int) $pay['ve_id'];
         $invoiceId = (int) ($pay['invoice_id'] ?? 0);
 
-        if ($this->data->cancelPendingTicketIfExpired($veId, $userId)) {
+        if ($this->booking->cancelPendingIfExpired($veId, $userId)) {
             $request->session()->forget('booking_payment');
 
             return redirect()->route('home')->withErrors(['booking' => 'Đơn đã hủy do quá thời gian thanh toán.']);
         }
 
-        if (! $this->data->markTicketPaidAfterTransfer($veId, $userId)) {
-            $existing = $this->data->ticketDetail($veId);
+        if (! $this->booking->markPaidAfterTransfer($veId, $userId)) {
+            $existing = $this->booking->ticketDetail($veId);
             if ($existing !== null && (int) ($existing->id_tk ?? 0) === $userId && (int) ($existing->trang_thai ?? 0) === 1) {
                 $request->session()->forget('booking_payment');
                 $request->session()->put('booking_invoice_id', $invoiceId);
@@ -321,7 +325,7 @@ class BookingController extends Controller
             return redirect()->route('booking.pay')->withErrors(['pay' => 'Không thể xác nhận: vé không hợp lệ hoặc đã hủy.']);
         }
 
-        $ticket = $this->data->ticketDetail($veId);
+        $ticket = $this->booking->ticketDetail($veId);
         $email = trim((string) ($user['email'] ?? ''));
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
             try {
@@ -350,7 +354,7 @@ class BookingController extends Controller
     {
         $invoiceId = (int) $request->session()->get('booking_invoice_id', 0);
         $veId = (int) $request->session()->get('booking_ve_id', 0);
-        $ticket = $veId > 0 ? $this->data->ticketDetail($veId) : null;
+        $ticket = $veId > 0 ? $this->booking->ticketDetail($veId) : null;
 
         return view('site.booking.success', [
             'invoiceId' => $invoiceId,

@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Services\CinepassDataService;
+use App\Services\Site\NewsService;
+use App\Services\Site\RapService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -12,8 +13,10 @@ use Illuminate\View\View;
 class PageController extends Controller
 {
     public function __construct(
-        private CinepassDataService $data
+        private RapService $raps,
+        private NewsService $news,
     ) {}
+
     public function contact(): View
     {
         return view('site.pages.contact');
@@ -22,8 +25,8 @@ class PageController extends Controller
     public function cinemas(Request $request): View
     {
         return view('site.pages.cinemas', [
-            'raps' => $this->data->allPublicRaps(),
-            'selectedRap' => $this->data->resolveSelectedRap($request),
+            'raps' => $this->raps->allPublic(),
+            'selectedRap' => $this->raps->resolveSelected($request),
         ]);
     }
 
@@ -35,7 +38,7 @@ class PageController extends Controller
         $data = $request->validate([
             'rap_id' => ['required', 'integer', 'exists:rapchieu,id'],
         ]);
-        $this->data->setSelectedRapId($request, (int) $data['rap_id']);
+        $this->raps->setSelectedId($request, (int) $data['rap_id']);
 
         return redirect()->back();
     }
@@ -43,14 +46,14 @@ class PageController extends Controller
     public function news(): View
     {
         return view('site.pages.news', [
-            'articles' => $this->data->newsArticles(),
+            'articles' => $this->news->listArticles(),
             'newWithinDays' => max(1, (int) config('cinepass.news_new_within_days', 3)),
         ]);
     }
 
     public function newsShow(int $article): View
     {
-        $row = $this->data->newsArticle($article);
+        $row = $this->news->find($article);
         abort_if($row === null, 404);
 
         return view('site.pages.news-show', [

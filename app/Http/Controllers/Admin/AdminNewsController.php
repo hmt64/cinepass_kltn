@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminDataService;
+use App\Services\Admin\NewsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -12,20 +12,20 @@ use Illuminate\View\View;
 class AdminNewsController extends Controller
 {
     public function __construct(
-        private AdminDataService $admin
+        private NewsService $news
     ) {}
 
     public function index(): View
     {
         return view('admin.news.index', [
-            'articles' => $this->admin->adminNewsList(),
-            'needsMigrate' => ! $this->admin->newsTableExists(),
+            'articles' => $this->news->list(),
+            'needsMigrate' => ! $this->news->tableExists(),
         ]);
     }
 
     public function create(): View|RedirectResponse
     {
-        if (! $this->admin->newsTableExists()) {
+        if (! $this->news->tableExists()) {
             return redirect()->route('admin.news.index')->withErrors(['db' => 'Chưa có bảng tin_tuc. Chạy: php artisan migrate']);
         }
 
@@ -34,7 +34,7 @@ class AdminNewsController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        if (! $this->admin->newsTableExists()) {
+        if (! $this->news->tableExists()) {
             return redirect()->route('admin.news.index')->withErrors(['db' => 'Chưa có bảng tin_tuc. Chạy: php artisan migrate']);
         }
 
@@ -53,7 +53,7 @@ class AdminNewsController extends Controller
         }
         $file->move($dir, $name);
 
-        $this->admin->insertNews(
+        $this->news->create(
             trim($data['tieu_de']),
             $name,
             isset($data['trich_dan']) ? trim((string) $data['trich_dan']) : null,
@@ -65,7 +65,7 @@ class AdminNewsController extends Controller
 
     public function edit(int $news): View|RedirectResponse
     {
-        $row = $this->admin->adminNewsRow($news);
+        $row = $this->news->find($news);
         if ($row === null) {
             abort(404);
         }
@@ -75,7 +75,7 @@ class AdminNewsController extends Controller
 
     public function update(Request $request, int $news): RedirectResponse
     {
-        $row = $this->admin->adminNewsRow($news);
+        $row = $this->news->find($news);
         if ($row === null) {
             abort(404);
         }
@@ -104,7 +104,7 @@ class AdminNewsController extends Controller
             }
         }
 
-        $this->admin->updateNews(
+        $this->news->update(
             $news,
             trim($data['tieu_de']),
             isset($data['trich_dan']) ? trim((string) $data['trich_dan']) : null,
@@ -117,11 +117,11 @@ class AdminNewsController extends Controller
 
     public function destroy(int $news): RedirectResponse
     {
-        $row = $this->admin->adminNewsRow($news);
+        $row = $this->news->find($news);
         if ($row === null) {
             abort(404);
         }
-        $this->admin->deleteNews($news);
+        $this->news->delete($news);
 
         return redirect()->route('admin.news.index')->with('ok', 'Đã xóa tin.');
     }

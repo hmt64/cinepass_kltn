@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminDataService;
+use App\Services\Admin\AuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -11,7 +11,7 @@ use Illuminate\View\View;
 class AdminAuthController extends Controller
 {
     public function __construct(
-        private AdminDataService $admin
+        private AuthService $auth
     ) {}
 
     public function loginForm(): View|RedirectResponse
@@ -33,7 +33,7 @@ class AdminAuthController extends Controller
         $user = $request->string('user')->toString();
         $pass = $request->string('pass')->toString();
 
-        $row = $this->admin->findStaff($user, $pass);
+        $row = $this->auth->findStaff($user, $pass);
         if ($row === null) {
             return view('admin.auth.login', [
                 'error' => 'Sai mật khẩu hoặc tài khoản không có quyền quản trị.',
